@@ -74,7 +74,7 @@ body.nopanel #tbar{bottom:16px}
 #devBar .db{flex:1;height:8px;background:rgba(0,0,0,.55);border:1px solid rgba(201,164,78,.3);border-radius:2px;overflow:hidden}
 #devBar .db i{display:block;height:100%;transition:width .6s}
 #devBar .dv{width:34px;text-align:right;font-weight:bold;flex:none;font-size:12px}
-#mini{display:block;width:232px;height:116px;background:radial-gradient(#141210,#050404);cursor:pointer}
+#mini{display:block;width:184px;height:184px;background:radial-gradient(#141210,#050404);cursor:pointer}
 #info{order:0;width:300px;min-width:300px;margin:10px 0 10px 12px;padding:8px 12px;color:#e8dcc0;overflow:hidden;font-size:14px;background:linear-gradient(#1c1814,#0f0c09);border:1px solid #6b5326;border-radius:4px;box-shadow:inset 0 0 16px #000,0 0 0 1px #000;box-sizing:border-box}
 #info h3{margin:0 0 4px;font-size:17px;color:#f2cf6a;display:flex;align-items:center;gap:8px;text-shadow:0 1px 2px #000}
 #info .big{font-size:28px;filter:drop-shadow(0 2px 2px #000)}
@@ -169,6 +169,20 @@ body.nopanel #tbar{bottom:16px}
 .help{text-align:left;font-size:13px;line-height:1.55;color:#d8c9a0;margin-top:12px;columns:2;column-gap:26px}
 .help b{color:#f2cf6a}
 .stats{font-size:17px;line-height:1.8;margin:10px 0 16px}
+
+/* compact panel: only the boxes that hold something, the map stays visible around them */
+#panel{height:auto;background:none;box-shadow:none;pointer-events:none;align-items:flex-end;padding:0 0 8px}
+#panel::before{display:none}
+#info{pointer-events:auto;align-self:flex-end;margin:0 0 0 8px;max-height:170px;box-shadow:inset 0 0 16px #000,0 0 0 1px #000,0 4px 14px rgba(0,0,0,.75)}
+#cmds{pointer-events:auto;flex:0 1 auto;align-self:flex-end;margin:0 0 0 8px;padding:7px;max-width:calc(100vw - 570px);background:var(--grain),linear-gradient(#2d2721,#16120e 60%,#0e0b08);border:1px solid #6b5326;border-radius:4px;box-shadow:0 0 0 1px #000,0 4px 14px rgba(0,0,0,.75)}
+#cmds:empty{display:none}
+#miniWrap{align-self:flex-end;margin:0 12px 0 auto}
+.btn.bd{width:72px;height:72px}
+.btn.bd .nm{position:absolute;top:0;left:0;right:0;z-index:1;padding:2px 2px 2px 17px;font:bold 9.5px Georgia,serif;color:#f2cf6a;background:rgba(8,6,4,.78);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:11px}
+.btn.bd .k{z-index:2;top:1px;left:1px}
+.btn.bd.mil{border-color:#f0a080 #8a3a24 #5e2412 #d07a5e}
+#cmds .sep{width:2px;align-self:stretch;margin:0 4px;background:linear-gradient(transparent,#c9a44e,transparent);opacity:.7}
+@media(max-width:1300px){.btn.bd{width:64px;height:66px}#cmds{max-width:calc(100vw - 540px)}}
 </style>
 </head>
 <body>
@@ -209,7 +223,7 @@ body.nopanel #tbar{bottom:16px}
   <h1>КОЗАКИ</h1>
   <div class="orn">❖ ✦ ❖ ✦ ❖</div>
   <h2>Мала Січ — стратегія в реальному часі</h2>
-  <div>Розбудуй Січ, вишикуй полки й зруйнуй або захопи ворожу Ратушу за Дніпром!</div>
+  <div>Розбудуй Січ, вишикуй полки й зруйнуй або захопи ворожу Ратушу за пагорбами!</div>
   <div class="opts">
     <div>Ресурси на старті: <button class="ob sel" data-o="res" data-v="normal">Звичайно</button><button class="ob" data-o="res" data-v="rich">Багато</button></div>
     <div>Країна: <button class="ob sel" data-o="nat" data-v="ua">Україна</button><button class="ob" data-o="nat" data-v="pl">Польща</button><button class="ob" data-o="nat" data-v="tr">Туреччина</button><button class="ob" data-o="nat" data-v="se">Швеція</button><button class="ob" data-o="nat" data-v="mn">Монголія</button></div>
@@ -300,7 +314,7 @@ const RES_N={f:'Їжа',w:'Дерево',s:'Камінь',g:'Золото',i:'З
 const MINE_N={g:'Золоте родовище',s:'Кам\'яне родовище',i:'Залізне родовище',c:'Вугільне родовище'};
 const MINE_RATE={s:0.55,g:0.45,i:0.45,c:0.5};
 let lastFull=-99,lastPowder=-99;
-const GATHER={w:1.25,g:1.0,s:1.0,i:0.9,f:0.8};
+const GATHER={w:1.25,g:1.0,s:0.9,i:0.9,f:0.8};
 
 const UT={
   peasant:{name:'Селянин',icon:'🧑‍🌾',hp:45,atk:3,armor:0,range:0,cd:1.2,speed:58,sight:190,cost:{f:50},time:9,r:7,eat:0.01,desc:'Збирає ресурси й будує. ПКМ по лісу, полю, копальні чи каменоломні — працювати. Беззахисного селянина ворог може захопити!'},
@@ -336,16 +350,16 @@ function uc(o,t){const c=UT[t].cost,f=nm(o,t,'cost');if(f===1)return c;const r={
 function uName(o,t){return NAT[natOf(o)].names[t]||UT0N[t];}
 function uSpeed(u){return UT[u.type].speed*nm(u.owner,u.type,'speed');}
 const BT={
-  hall:{name:'Ратуша',icon:'🏛️',size:3,hp:2600,cost:{w:350,s:200,g:150},time:80,trains:['peasant','hetman'],ups:['axe','pick'],drop:'all',pop:10,sight:300,desc:'Головна будівля: селяни, гетьман, покращення господарства, +10 населення. Втратиш усі Ратуші — програєш.'},
-  house:{name:'Хата',icon:'🏠',size:2,hp:400,cost:{w:60},time:18,pop:10,sight:150,desc:'+10 до ліміту населення.'},
-  field:{name:'Поле',icon:'🌾',size:3,hp:150,cost:{w:50},time:10,walk:1,sight:110,desc:'Нескінченне джерело їжі. На полі працюють до 6 селян. Урожай носять до Млина або Ратуші. Військо постійно їсть!'},
-  store:{name:'Склад',icon:'📦',size:2,hp:600,cost:{w:100},time:22,drop:'wsgic',sight:170,desc:'Сюди селяни здають деревину й камінь. Став біля лісу.'},
-  mill:{name:'Млин',icon:'',size:2,hp:700,cost:{w:120},time:25,drop:'f',ups:['plow'],sight:190,desc:'Вітряк. Сюди селяни зносять урожай з полів. Став поля навколо млина.'},
-  shaft:{name:'Шахта',icon:'⛏️',size:2,hp:1200,cost:{w:120},time:25,sight:160,desc:'Будується лише на родовищі каменю, золота, заліза чи вугілля. Селяни працюють усередині (5 місць, розширюється до 15). Родовища невичерпні.'},
-  barracks:{name:'Казарма',icon:'⚔️',size:3,hp:1500,cost:{w:150,s:60},time:40,trains:['pike','sirom','musk','officer','drummer'],sight:220,desc:'Наймає пікінерів, сіромах, сердюків, а також сотників і барабанщиків для шикування.'},
-  stable:{name:'Стайня',icon:'🐎',size:3,hp:1300,cost:{w:160,s:60,g:60},time:45,trains:['cav'],sight:220,desc:'Наймає кінних козаків.'},
-  smithy:{name:'Кузня',icon:'🔨',size:2,hp:900,cost:{w:150,s:100},time:35,ups:['pikeAtk','muskAtk','cavAtk','armor'],sight:170,desc:'Покращення зброї та обладунків.'},
-  market:{name:'Ринок',icon:'⚖️',size:3,hp:1000,cost:{w:150,g:50},time:35,market:1,sight:200,desc:'Обмін ресурсів на золото й навпаки.'},
+  hall:{role:'селяни, гетьман, +10 населення',name:'Ратуша',icon:'🏛️',size:3,hp:2600,cost:{w:350,s:200,g:150},time:80,trains:['peasant','hetman'],ups:['axe','pick'],drop:'all',pop:10,sight:300,desc:'Головна будівля: селяни, гетьман, покращення господарства, +10 населення. Втратиш усі Ратуші — програєш.'},
+  house:{role:'+10 населення',name:'Хата',icon:'🏠',size:2,hp:400,cost:{w:60},time:18,pop:10,sight:150,desc:'+10 до ліміту населення.'},
+  field:{role:'їжа',name:'Поле',icon:'🌾',size:3,hp:150,cost:{w:50},time:10,walk:1,sight:110,desc:'Нескінченне джерело їжі. На полі працюють до 6 селян. Урожай носять до Млина або Ратуші. Військо постійно їсть!'},
+  store:{role:'сюди носять дерево й камінь',name:'Склад',icon:'📦',size:2,hp:600,cost:{w:100},time:22,drop:'wsgic',sight:170,desc:'Сюди селяни здають деревину й камінь. Став біля лісу.'},
+  mill:{role:'сюди носять урожай',name:'Млин',icon:'',size:2,hp:700,cost:{w:120},time:25,drop:'f',ups:['plow'],sight:190,desc:'Вітряк. Сюди селяни зносять урожай з полів. Став поля навколо млина.'},
+  shaft:{role:'золото, залізо, вугілля',name:'Шахта',icon:'⛏️',size:2,hp:1200,cost:{w:120},time:25,sight:160,desc:'Будується лише на родовищі золота, заліза чи вугілля. Селяни працюють усередині (5 місць, розширюється до 15). Родовища невичерпні.'},
+  barracks:{role:'піхота',name:'Казарма',icon:'⚔️',size:3,hp:1500,cost:{w:150,s:60},time:40,trains:['pike','sirom','musk','officer','drummer'],sight:220,desc:'Наймає пікінерів, сіромах, сердюків, а також сотників і барабанщиків для шикування.'},
+  stable:{role:'кіннота',name:'Стайня',icon:'🐎',size:3,hp:1300,cost:{w:160,s:60,g:60},time:45,trains:['cav'],sight:220,desc:'Наймає кінних козаків.'},
+  smithy:{role:'покращення війська',name:'Кузня',icon:'🔨',size:2,hp:900,cost:{w:150,s:100},time:35,ups:['pikeAtk','muskAtk','cavAtk','armor'],sight:170,desc:'Покращення зброї та обладунків.'},
+  market:{role:'обмін ресурсів',name:'Ринок',icon:'⚖️',size:3,hp:1000,cost:{w:150,g:50},time:35,market:1,sight:200,desc:'Обмін ресурсів на золото й навпаки.'},
 };
 const UPG={
   plow:{name:'Залізний плуг',icon:'🌾',cost:{w:100,i:50},time:25,desc:'+25% до збору їжі',short:'+25% до збору їжі'},
@@ -385,6 +399,28 @@ function angLerp(a,b,m){let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)
 
 // ======================= MAP =======================
 let tile,wood,occ,plc,vis;
+// ---------- hills: heightmap in screen pixels (HG) and baked light (SG) ----------
+const HS=16,HGW=MW*TS/HS+1,HILL_A=40;let HG=new Float32Array(HGW*HGW),SG=new Float32Array(HGW*HGW).fill(1),HILLS=[],HF=null;
+function gridAt(G,x,y){let gx=x/HS,gy=y/HS;const L=HGW-1.0001;gx=gx<0?0:gx>L?L:gx;gy=gy<0?0:gy>L?L:gy;const ix=gx|0,iy=gy|0,fx=gx-ix,fy=gy-iy,i=iy*HGW+ix,a=G[i],b=G[i+1],c=G[i+HGW],d=G[i+HGW+1];return a+(b-a)*fx+(c-a)*fy+(a-b-c+d)*fx*fy;}
+function hAt(x,y){return HILLS.length?gridAt(HG,x,y):0;}
+function hillK(e){return clamp(hAt(e.x,e.y)/HILL_A,0,1);}
+function rangeOf(u,t){const r=UT[u.type].range;if(!r)return 0;const dh=hAt(u.x,u.y)-(t?hAt(t.x,t.y):0);return r*(1+0.35*clamp(dh/HILL_A,0,1));}
+function sightOf(u){return UT[u.type].sight*(1+0.3*hillK(u));}
+function genHills(){
+  const hs=[];
+  const okAt=(cx,cy,R)=>{if(cx<R*0.7||cy<R*0.7||cx>MW-R*0.7||cy>MH-R*0.7)return false;
+    for(const st of STARTS)if(hyp(cx-st.x-1.5,cy-st.y-1.5)<R+8)return false;
+    for(const h of hs)if(hyp(cx-h.x,cy-h.y)<(R+h.r)*1.05||hyp(cy-h.x,cx-h.y)<(R+h.r)*1.05)return false;return true;};
+  {const c=40+rnd()*16,R=9+rnd()*2.5;if(okAt(c,c,R))hs.push({x:c,y:c,r:R,p1:rnd()*6,p2:rnd()*6});}
+  for(let k=0;k<80&&hs.length<4;k++){const cx=5+rnd()*80,cy=cx+9+rnd()*(88-cx),R=8.5+rnd()*3;if(cy>91)continue;if(okAt(cx,cy,R))hs.push({x:cx,y:cy,r:R,p1:rnd()*6,p2:rnd()*6});}
+  const hf=(x,y)=>{let m=0;for(const h of hs){const dx=x-h.x,dy=y-h.y,d=Math.hypot(dx,dy),a=Math.atan2(dy,dx),R=h.r*(1+0.14*Math.sin(3*a+h.p1)+0.07*Math.sin(5*a+h.p2));
+    let t=(R-d)/(R*0.62);if(t<=0)continue;if(t>1)t=1;const v=t*t*(3-2*t);if(v>m)m=v;}return m;};
+  HG=new Float32Array(HGW*HGW);SG=new Float32Array(HGW*HGW).fill(1);
+  for(let gy=0;gy<HGW;gy++)for(let gx=0;gx<HGW;gx++){const x=gx*HS/TS,y=gy*HS/TS;HG[gy*HGW+gx]=HILL_A*Math.max(hf(x,y),hf(y,x));}
+  for(let gy=0;gy<HGW;gy++)for(let gx=0;gx<HGW;gx++){const i=gy*HGW+gx,xl=gx>0?i-1:i,xr=gx<HGW-1?i+1:i,yu=gy>0?i-HGW:i,yd=gy<HGW-1?i+HGW:i;
+    const gX=(HG[xr]-HG[xl])/(HS*(xr-xl||1)),gY=(HG[yd]-HG[yu])/(HS*((yd-yu)/HGW||1));SG[i]=clamp(1+1.6*(gX*0.95+gY*0.32),0.62,1.4);}
+  HILLS=[];for(const h of hs){HILLS.push({x:h.x*TS,y:h.y*TS,r:h.r*1.3*TS});HILLS.push({x:h.y*TS,y:h.x*TS,r:h.r*1.3*TS});}
+}
 function walk(x,y){if(x<0||y<0||x>=MW||y>=MH)return false;const i=y*MW+x,t=tile[i];return (t===G||t===FORD)&&occ[i]===0;}
 function walkPx(x,y){return walk(Math.floor(x/TS),Math.floor(y/TS));}
 const HALL0={x:12,y:79}, HALL1={x:79,y:12}, HALL2={x:60,y:86};
@@ -392,10 +428,7 @@ function genMap(){
   tile=new Uint8Array(N);wood=new Uint16Array(N);occ=new Int32Array(N);plc=new Int32Array(N);vis=new Uint8Array(N);
   seed=(arguments[0]!==undefined?arguments[0]:(Math.random()*1e9))>>>0;
   const S2=Math.SQRT2, ph1=rnd()*6, ph2=rnd()*6, fordS=[30,67,104];
-  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
-    const s=(x+y)/S2, d=(y-x)/S2, off=2.2*Math.sin(s*0.11+ph1)+1.3*Math.sin(s*0.27+ph2);
-    if(Math.abs(d-off)<1.9) tile[y*MW+x]=fordS.some(f=>Math.abs(s-f)<2.7)?FORD:WATER;
-  }
+  genHills();
   const blobs=[[23,73,3.4],[3,66,3],[22,91,3],[30,84,2.5],[5,94,2]];
   for(let k=0;k<30;k++){const cx=2+rnd()*91, cy=cx+5+rnd()*(93-cx-5); blobs.push([cx,cy,1.8+rnd()*3.4]);}
   const mines0=[[19,86,'g',1],[4,74,'s',1],[8,89,'i',1],[24,82,'c',1],[33,61,'g',1],[50,83,'i',1],[40,70,'s',1],[29,74,'c',1],[67,90,'g',1],[54,92,'s',1],[70,84,'c',1]];
@@ -412,6 +445,8 @@ function genMap(){
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++) if(tile[y*MW+x]===FORD){
     for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const nx=x+dx,ny=y+dy;if(inb(nx,ny)&&tile[ny*MW+nx]===TREE)tile[ny*MW+nx]=G;}
   }
+  // open hilltops: most trees on the plateaus are cleared so troops can stand there
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x;if(tile[i]===TREE&&hAt((x+.5)*TS,(y+.5)*TS)>HILL_A*0.7&&hrand(Math.min(x,y),Math.max(x,y),77)<0.8)tile[i]=G;}
   for(const m of mines0){ makeMine(m[0],m[1],m[2],m[3]); makeMine(m[1],m[0],m[2],m[3]); }
 }
 
@@ -446,6 +481,9 @@ function restoreDep(b){const dep=byId.get(b.dep);if(!dep)return;for(let y=b.ty;y
 function findShaft(owner,x,y,res,except){let best=null,bd=1e9;for(const b of blds){if(b.dead||b.owner!==owner||b.type!=='shaft'||b.res!==res||b.id===except)continue;const full=b.done&&b.workers.length>=b.cap;const d=hyp(b.x-x,b.y-y)+(full?1e6:0);if(d<bd){bd=d;best=b;}}return best;}
 function depAt(wx,wy){for(const m of mines){if(m.dead)continue;const r=eRect(m);if(wx>=r[0]-20&&wx<r[2]+20&&wy>=r[1]-20&&wy<r[3]+20)return m;}return null;}
 function depFree(m){return m&&!(m.shaft&&byId.has(m.shaft)&&!byId.get(m.shaft).dead);}
+// how many more peasants a shaft can take (workers inside + those already heading there / building it)
+function shaftRoom(b,except){let n=(b.workers||[]).length;for(const u of units)if(!u.dead&&u.owner===b.owner&&u.type==='peasant'&&!u.inside&&(!except||!except.has(u.id))&&u.task&&(u.task.bld===b.id||u.task.ent===b.id))n++;return Math.max(0,(b.cap||5)-n);}
+function nearestN(us,b,n){return us.slice().sort((a,c)=>hyp(a.x-b.x,a.y-b.y)-hyp(c.x-b.x,c.y-b.y)).slice(0,n);}
 function enterShaft(u,b){b.workers.push(u.id);u.inside=b.id;u.st='inmine';u.x=b.x;u.y=b.y;u.carry=0;u.path=null;
   if(sel.includes(u.id)){sel=sel.filter(i=>i!==u.id);uiDirty=true;}fx.push({k:'dust',x:b.x,y:b.y+24,t:0,life:0.7});}
 function freeFootprint(e){for(let y=e.ty;y<e.ty+e.s;y++)for(let x=e.tx;x<e.tx+e.s;x++){const i=y*MW+x;if(occ[i]===e.id)occ[i]=0;if(plc[i]===e.id)plc[i]=0;}}
@@ -696,7 +734,7 @@ function tryAttack(u,t){
     const pr=P[u.owner].res,noP=pr.c<0.3;
     if(d.bay&&dist<=u.r+8&&(u.cdT>0.3||noP)){faceTo(u,t);u.anchor=true;if(u.mcd<=0){u.mcd=1.2;meleeHit(u,t,d.bay);}return true;}
     if(d.minR&&dist<d.minR)return false;
-    if(dist<=d.range){if(noP){if(isHum(u.owner)&&thr(u.owner,'powder',12)){msgTo(u.owner,'Немає вугілля (пороху)! Стрільці йдуть у багнети — збудуй вугільну шахту','#ff8a7a');}return false;}
+    if(dist<=rangeOf(u,t)){if(noP){if(isHum(u.owner)&&thr(u.owner,'powder',12)){msgTo(u.owner,'Немає вугілля (пороху)! Стрільці йдуть у багнети — збудуй вугільну шахту','#ff8a7a');}return false;}
       faceTo(u,t);u.anchor=true;if(u.cdT<=0){u.cdT=d.cd*nm(u.owner,u.type,'cd')*(0.9+Math.random()*0.2);pr.c-=0.3;fire(u,t);}return true;}
     return false;
   }
@@ -714,7 +752,7 @@ function updUnit(u,dt){
   if(u.st==='form'){updFormUnit(u,dt);return;}
   if(isMil(u)&&!UT[u.type].noFight&&(u.st==='idle'||u.st==='amove')){
     u.acqT-=dt;
-    if(u.acqT<=0){u.acqT=0.35;const e=findEnemy(u.x,u.y,d.sight,u.owner);
+    if(u.acqT<=0){u.acqT=0.35;const e=findEnemy(u.x,u.y,sightOf(u),u.owner);
       if(e){u.st='attack';u.target=e.id;u.auto=true;u.path=null;u.chaseT=0;}}
   }
   switch(u.st){
@@ -794,6 +832,14 @@ function updGather(u,dt){
       gatherWork(u,'f',dt,()=>true);
       if(Math.random()<dt*0.4)u.ang=Math.random()*6.28;
     } else{const [ftx,fty]=tileOf(u.fspot);gatherMove(u,dt,ftx,fty,ftx,fty,u.fspot);}
+  } else if(t.res==='s'){
+    let m=byId.get(t.ent);
+    if(!m||m.dead||m.kind!=='mine'||m.res!=='s'){m=findMineNear(u.x,u.y,40,'s');if(!m){if(u.carry>0)goReturn(u);else u.st='idle';return;}t.ent=m.id;u.path=null;}
+    const r=eRect(m);
+    if(rectDist(u.x,u.y,r[0],r[1],r[2],r[3])<=30){u.path=null;u.failN=0;u.ang=Math.atan2(m.y-u.y,m.x-u.x);
+      gatherWork(u,'s',dt,()=>true);
+      if(u.working&&Math.random()<dt*1.2)fx.push({k:'dust',x:m.x+(u.x-m.x)*0.5,y:m.y+(u.y-m.y)*0.5,t:0,life:0.45});}
+    else gatherMove(u,dt,m.tx-1,m.ty-1,m.tx+2,m.ty+2);
   } else {
     let b=byId.get(t.ent);
     if(!b||b.dead||b.owner!==u.owner||b.type!=='shaft'){b=findShaft(u.owner,u.x,u.y,t.res);if(!b){u.st='idle';u.task=null;return;}t.ent=b.id;u.path=null;}
@@ -922,7 +968,7 @@ function updFormUnit(u,dt){
   const f=forms.get(u.form);if(!f){u.form=0;u.st='idle';return;}
   const d=UT[u.type],sp=slotPos(f,u);if(!sp){u.form=0;u.st='idle';return;}
   u.acqT-=dt;
-  if(u.acqT<=0&&u.type!=='drummer'){u.acqT=0.3;let t=byId.get(u.target);const reach=d.range>0?d.range:55;
+  if(u.acqT<=0&&u.type!=='drummer'){u.acqT=0.3;let t=byId.get(u.target);const reach=d.range>0?rangeOf(u,null):55;
     if(!t||t.dead||!foe(t.owner,u.owner)||distTo(u,t)>reach+10){t=findEnemy(u.x,u.y,reach,u.owner);u.target=t?t.id:0;}}
   const t=byId.get(u.target);
   if(t&&!t.dead&&foe(t.owner,u.owner)){
@@ -1051,6 +1097,7 @@ function dequeueOne(b,t){for(let i=b.queue.length-1;i>=0;i--){const q=b.queue[i]
 function notEnough(c){const r=P[ME].res;const miss=RK.filter(k=>r[k]<(c[k]||0)).map(k=>RES_N[k]);msg('Не вистачає: '+miss.join(', '),'#ffb36b');}
 function validPlace(type,tx,ty,owner,clear){
   const s=BT[type].size;
+  if(HILLS.length){let lo=1e9,hi=-1e9;for(let y=ty;y<=ty+s;y++)for(let x=tx;x<=tx+s;x++){const h=hAt(x*TS,y*TS);if(h<lo)lo=h;if(h>hi)hi=h;}if(hi-lo>13)return false;}
   for(let y=ty-clear;y<ty+s+clear;y++)for(let x=tx-clear;x<tx+s+clear;x++){
     if(!inb(x,y))return false;const i=y*MW+x;
     const inner=x>=tx&&x<tx+s&&y>=ty&&y<ty+s;
@@ -1125,7 +1172,7 @@ function aiTickFor(o){
   // buildings
   const underCon=mb.filter(b=>!b.done);
   if(!underCon.some(b=>b.type==='shaft')&&afford(o,BT.shaft.cost)){let dep=null;
-    for(const r of ['s','g','i','c']){if(r==='c'&&gameTime<90)continue;if(mb.some(b=>b.type==='shaft'&&b.res===r))continue;let bd=42*TS;for(const m of mines){if(m.dead||m.res!==r||!depFree(m))continue;const d=hyp(m.x-hall.x,m.y-hall.y);if(d<bd){bd=d;dep=m;}}if(dep)break;}
+    for(const r of ['g','i','c']){if(r==='c'&&gameTime<90)continue;if(mb.some(b=>b.type==='shaft'&&b.res===r))continue;let bd=42*TS;for(const m of mines){if(m.dead||m.res!==r||!depFree(m))continue;const d=hyp(m.x-hall.x,m.y-hall.y);if(d<bd){bd=d;dep=m;}}if(dep)break;}
     if(dep){const b=makeShaft(dep,o,false);pay(o,BT.shaft.cost);const w=peas.filter(u=>u.st!=='build'&&u.st!=='inmine').sort((a,c)=>hyp(a.x-b.x,a.y-b.y)-hyp(c.x-b.x,c.y-b.y))[0];if(w){resetU(w);w.st='build';w.task={bld:b.id};}}}
   for(const b of mb)if(b.type==='shaft'&&b.done&&b.workers.length>=b.cap&&b.queue.length===0&&gameTime>220)enqueue(o,b,'lvl','lvl',true);
   let want=null;
@@ -1150,7 +1197,8 @@ function aiTickFor(o){
     let order=RK.slice().sort((a,b)=>cnt[a]/want2[a]-cnt[b]/want2[b]);if(me.res.f<150)order=['f'].concat(order.filter(r=>r!=='f'));
     for(const r of order){
       if(r==='f'){const f=findFreeField(o,u.x,u.y);if(f){resetU(u);u.st='gather';u.task={res:'f',ent:f.id};f.worker=u.id;cnt.f++;break;}}
-      else if(r==='w'){const t=findTreeNear(hall.tx+1,hall.ty+1,30,treeBusy(1),2);if(t){resetU(u);u.st='gather';u.task={res:'w',tx:t.x,ty:t.y};cnt.w++;break;}}
+      else if(r==='s'){const m=findMineNear(hall.x,hall.y,40,'s');if(m&&peas.filter(p=>p.task&&p.task.ent===m.id).length<8){resetU(u);u.st='gather';u.task={res:'s',ent:m.id};cnt.s++;break;}}
+      else if(r==='w'){const t=findTreeNear(hall.tx+1,hall.ty+1,30,treeBusy(o),2);if(t){resetU(u);u.st='gather';u.task={res:'w',tx:t.x,ty:t.y};cnt.w++;break;}}
       else {const sh=mb.find(b=>b.type==='shaft'&&b.res===r&&b.done&&b.workers.length+peas.filter(p=>p.st==='gather'&&p.task&&p.task.ent===b.id).length<b.cap);if(sh){resetU(u);u.st='gather';u.task={res:r,ent:sh.id};cnt[r]++;break;}}
     }
   }
@@ -1238,7 +1286,7 @@ function myUnits(){return sel.map(id=>byId.get(id)).filter(e=>e&&!e.dead&&e.owne
 function execOrder(u,o){
   if(o.t==='build'){const b=byId.get(o.id);if(!b||b.dead||b.done||b.owner!==u.owner)return false;resetU(u);u.st='build';u.task={bld:b.id};return true;}
   if(o.t==='attack'){const t=byId.get(o.id);if(!t||t.dead||!foe(t.owner,u.owner))return false;resetU(u);u.st='attack';u.target=t.id;u.chaseT=0;return true;}
-  if(o.t==='gather'){const t=o.task;if(t.ent){const e=byId.get(t.ent);if(!e||e.dead||e.owner!==u.owner)return false;}resetU(u);u.st='gather';u.task={...t};return true;}
+  if(o.t==='gather'){const t=o.task;if(t.ent){const e=byId.get(t.ent);if(!e||e.dead||(e.owner!==u.owner&&e.kind!=='mine'))return false;}resetU(u);u.st='gather';u.task={...t};return true;}
   if(o.t==='move'){resetU(u);const pt=nearestWalkablePt(o.x,o.y);if(o.am&&isMil(u)){u.st='amove';u.amoveDest=pt;}else{u.st='move';u.dest=pt;}return true;}
   return false;
 }
@@ -1272,9 +1320,13 @@ function rightClickExec(wx,wy,shift){
     const hit=entityAt(wx,wy);const free=us.filter(u=>!(u.form&&forms.has(u.form))),inForm=us.filter(u=>u.form&&forms.has(u.form));
     if(inForm.length)issueMove(inForm,wx,wy,amoveMode);
     const pts=slotPts(free,wx,wy);let col='#7fe36b';
-    free.forEach((u,i)=>{const pe=u.type==='peasant';let o;
+    let room=hit&&hit.kind==='bld'&&hit.type==='shaft'&&hit.owner===ME?shaftRoom(hit):1e9;
+    const sorted=hit&&room<1e9?nearestN(free,hit,free.length):free;
+    sorted.forEach((u,i)=>{const pe=u.type==='peasant';let o;i=free.indexOf(u);
+      if(pe&&room<1e9){if(room<=0)return;room--;}
       if(hit&&foe(hit.owner,ME)&&!isPeace()){o={t:'attack',id:hit.id};col='#ff4a3a';}
       else if(pe&&hit&&hit.kind==='bld'&&hit.owner===ME&&!hit.done){o={t:'build',id:hit.id};col='#ffd65a';}
+      else if(pe&&hit&&hit.kind==='mine'&&hit.res==='s'){o={t:'gather',task:{res:'s',ent:hit.id}};col='#ffd65a';}
       else if(pe&&hit&&hit.kind==='bld'&&hit.type==='shaft'&&hit.owner===ME){o={t:'gather',task:{res:hit.res,ent:hit.id}};col='#ffd65a';}
       else if(pe&&hit&&hit.kind==='bld'&&hit.type==='field'&&hit.owner===ME&&hit.done){o={t:'gather',task:{res:'f',ent:hit.id}};col='#ffd65a';}
       else if(pe&&inb(tx,ty)&&tile[ty*MW+tx]===TREE&&vis[ty*MW+tx]){o={t:'gather',task:{res:'w',tx,ty}};col='#ffd65a';}
@@ -1292,8 +1344,9 @@ function rightClickExec(wx,wy,shift){
   const hit=entityAt(wx,wy);
   const peas=us.filter(u=>u.type==='peasant'),mil=us.filter(u=>u.type!=='peasant');
   if(hit&&foe(hit.owner,ME)){cmdAttack(us,hit);mark({k:'marker',x:wx,y:wy,t:0,life:0.6,c:'#ff4a3a'});snd('click');return;}
+  if(hit&&hit.kind==='mine'&&hit.res==='s'&&peas.length){for(const u of peas){resetU(u);u.st='gather';u.task={res:'s',ent:hit.id};}if(mil.length)issueMove(mil,wx,wy,false);mark({k:'marker',x:wx,y:wy,t:0,life:0.6,c:'#ffd65a'});snd('click');return;}
   if(hit&&hit.kind==='mine'&&peas.length){msg('Спочатку збудуй на родовищі Шахту (клавіша G)','#ffb36b');issueMove(us,wx,wy,false);return;}
-  if(hit&&hit.kind==='bld'&&hit.type==='shaft'&&hit.owner===ME&&peas.length){for(const u of peas){resetU(u);if(!hit.done){u.st='build';u.task={bld:hit.id};}else{u.st='gather';u.task={res:hit.res,ent:hit.id};}}if(mil.length)issueMove(mil,wx,wy,false);mark({k:'marker',x:wx,y:wy,t:0,life:0.6,c:'#ffd65a'});snd('click');return;}
+  if(hit&&hit.kind==='bld'&&hit.type==='shaft'&&hit.owner===ME&&peas.length){const crew=nearestN(peas,hit,shaftRoom(hit,new Set(peas.map(u=>u.id))));if(!crew.length&&thr(ME,'full',3))msg('Шахта заповнена — розшир її, щоб додати робітників','#ffb36b');for(const u of crew){resetU(u);if(!hit.done){u.st='build';u.task={bld:hit.id};}else{u.st='gather';u.task={res:hit.res,ent:hit.id};}}if(mil.length)issueMove(mil,wx,wy,false);mark({k:'marker',x:wx,y:wy,t:0,life:0.6,c:'#ffd65a'});snd('click');return;}
   if(hit&&hit.kind==='bld'&&hit.owner===ME&&peas.length){
     if(!hit.done){for(const u of peas){resetU(u);u.st='build';u.task={bld:hit.id};}}
     else if(hit.type==='field'){for(const u of peas){resetU(u);let f=hit;if(fieldTaken(hit,u))f=findFreeField(ME,hit.x,hit.y)||hit;u.st='gather';u.task={res:'f',ent:f.id};u.fspot=null;}}
@@ -1317,12 +1370,22 @@ function entityAt(wx,wy){
   for(const u of units){if(u.dead||u.inside)continue;if(!ally(u.owner,ME)&&!visibleAt(u.x,u.y))continue;const q=toS(u.x,u.y),big=u.type==='cav'||u.type==='hetman';
     const d=Math.hypot(s.x-q.x,(s.y-(q.y-(big?13:9)))*0.75);if(d<(big?13:8.5)&&d<bd){bd=d;best=u;}}
   if(best)return best;
-  let bb=null,bdep=-1e9;
+  const cands=[],of=HF;
   for(const b of blds.concat(mines)){if(b.dead||!explored(b))continue;if(b.kind==='mine'&&!depFree(b))continue;
-    const H=b.kind==='mine'?22:(BH[b.type]||30),x0=b.tx*TS,y0=b.ty*TS,x1=x0+b.s*TS,y1=y0+b.s*TS;
-    const N=P3(x0,y0,0),E=P3(x1,y0,0),S_=P3(x1,y1,0),W=P3(x0,y1,0);
-    if(pip(s.x,s.y,[W,S_,E,[E[0],E[1]-H],[N[0],N[1]-H],[W[0],W[1]-H]])){const d=b.x+b.y;if(d>bdep){bdep=d;bb=b;}}}
-  return bb;
+    const H=b.kind==='mine'?22:(BH[b.type]||30)+(b.type==='hall'?26:12),x0=b.tx*TS,y0=b.ty*TS,x1=x0+b.s*TS,y1=y0+b.s*TS;
+    HF=hAt(b.x,b.y);const N=P3(x0,y0,0),E=P3(x1,y0,0),S_=P3(x1,y1,0),W=P3(x0,y1,0);HF=of;
+    if(pip(s.x,s.y,[W,S_,E,[E[0],E[1]-H],[N[0],N[1]-H],[W[0],W[1]-H]]))cands.push(b);}
+  if(cands.length<2)return cands[0]||null;
+  // several boxes overlap: take the front-most one whose actual picture is under the cursor
+  cands.sort((a,b)=>(b.x+b.y)-(a.x+a.y));
+  for(const b of cands){const c=SPR.get((b.kind==='mine'?'m':'b')+b.id);
+    if(!c||c.z!==zoom||(b.kind==='bld'&&!b.done))return b;
+    const px=Math.floor((s.x-c.x)*zoom),py=Math.floor((s.y-c.y)*zoom);
+    if(px<0||py<0||px>=c.cv.width||py>=c.cv.height)continue;
+    let al=255;try{al=c.cv.getContext('2d').getImageData(px,py,1,1).data[3];}catch(e){}
+    if(al>40)return b;}
+  // clicked an empty corner: prefer the building whose ground footprint is under the cursor
+  const w=toWL(s.x,s.y);return cands.find(b=>{const r=eRect(b);return w.x>=r[0]&&w.x<r[2]&&w.y>=r[1]&&w.y<r[3];})||cands[0];
 }
 function visibleAt(x,y){const tx=Math.floor(x/TS),ty=Math.floor(y/TS);return inb(tx,ty)&&vis[ty*MW+tx]===2;}
 function startPlacing(type){
@@ -1333,12 +1396,13 @@ function startPlacing(type){
 function tryPlaceExec(wx,wy,shift){
   const type=placing.type,s=BT[type].size;const tx=Math.round(wx/TS-s/2),ty=Math.round(wy/TS-s/2);
   let dep=null;
-  if(type==='shaft'){dep=depAt(wx,wy);if(!depFree(dep)||!explored(dep)){msg('Шахту будують лише на вільному родовищі: камінь, золото, залізо чи вугілля','#ffb36b');return;}}
+  if(type==='shaft'){dep=depAt(wx,wy);if(dep&&dep.res==='s'){msg('Камінь добувають без шахти — просто відправ селян до каменю','#ffb36b');return;}if(!depFree(dep)||!explored(dep)){msg('Шахту будують лише на вільному родовищі: золото, залізо чи вугілля','#ffb36b');return;}}
   else if(!validPlace(type,tx,ty,ME,0)){msg('Тут не можна будувати','#ffb36b');return;}
   if(!afford(ME,BT[type].cost)){notEnough(BT[type].cost);placing=null;return;}
   pay(ME,BT[type].cost);
   const b=type==='shaft'?makeShaft(dep,ME,false):makeBld(type,ME,tx,ty,false);
-  for(const u of myUnits().filter(u=>u.type==='peasant')){
+  let crew=myUnits().filter(u=>u.type==='peasant');if(type==='shaft')crew=nearestN(crew,b,b.cap);
+  for(const u of crew){
     if(shift&&(placing.sess.has(u.id)||busyU(u))){u.orders=u.orders||[];u.orders.push({t:'build',id:b.id});}
     else{if(!shift)u.orders=[];else{placing.sess.add(u.id);u.orders=[];}resetU(u);u.st='build';u.task={bld:b.id};}
   }
@@ -1348,7 +1412,12 @@ function tryPlaceExec(wx,wy,shift){
 function doActLocal(a,m){
   m=m||{};const [k,v,v2]=a.split(':');
   if(k==='build')startPlacing(v);
-  else if(k==='train'){const b=selBld();if(b){
+  else if(k==='train'){const b=selBld(),grp=selBlds();
+    if(grp.length>1){
+      if(m.right&&m.shift){if(v==='hetman')msg('Гетьмана не можна наймати безкінечно','#ffb36b');else{const on=!grp.every(x=>x.loop===v);for(const x of grp)x.loop=on?v:null;msg(on?'Безкінечне наймання: '+UT[v].name+' ∞':'Безкінечне наймання вимкнено','#ffd65a');snd('click');}}
+      else if(m.right){const x=grp.slice().sort((a,c)=>c.queue.filter(q=>q.t===v).length-a.queue.filter(q=>q.t===v).length)[0];dequeueOne(x,v);}
+      else{const n=m.shift?5:1;let first=true;for(const x of grp)for(let i=0;i<n;i++){const ok=enqueue(ME,x,'u',v,!first);first=false;if(!ok)break;}}}
+    else if(b){
       if(m.right&&m.shift){if(v==='hetman')msg('Гетьмана не можна наймати безкінечно','#ffb36b');else{b.loop=b.loop===v?null:v;msg(b.loop?'Безкінечне наймання: '+UT[v].name+' ∞':'Безкінечне наймання вимкнено','#ffd65a');snd('click');}}
       else if(m.right)dequeueOne(b,v);
       else{const n=m.shift?5:1;for(let i=0;i<n;i++)if(!enqueue(ME,b,'u',v,i>0))break;}}}
@@ -1368,6 +1437,8 @@ function doActLocal(a,m){
   else if(k==='idle')selectIdle();
   uiDirty=true;
 }
+// several finished buildings of one type selected (double click): they train together
+function selBlds(){const bs=sel.map(id=>byId.get(id));if(bs.length<2||bs.some(b=>!b||b.dead||b.kind!=='bld'||b.owner!==ME||!b.done||b.type!==bs[0].type))return [];return bs;}
 function selBld(){if(sel.length!==1)return null;const b=byId.get(sel[0]);return b&&!b.dead&&b.kind==='bld'&&b.owner===ME?b:null;}
 let idleIdx=0;
 function selectIdleAll(){
@@ -1388,7 +1459,7 @@ function computeVisTeam(team,arr){
   if(settings.balloon==='on'){arr.fill(2);return;}
   for(let i=0;i<N;i++)if(arr[i]===2)arr[i]=1;
   for(const e of ents){if(e.dead||e.inside||e.owner<0||!P[e.owner]||P[e.owner].team!==team)continue;
-    const sight=(e.kind==='unit'?UT[e.type].sight:BT[e.type].sight*(e.done?1:0.5))/TS;
+    const sight=(e.kind==='unit'?sightOf(e):BT[e.type].sight*(e.done?1:0.5)*(1+0.2*hillK(e)))/TS;
     const cx=e.x/TS,cy=e.y/TS,r=Math.ceil(sight);
     const x0=Math.max(0,Math.floor(cx-r)),x1=Math.min(MW-1,Math.floor(cx+r)),y0=Math.max(0,Math.floor(cy-r)),y1=Math.min(MH-1,Math.floor(cy+r));
     const s2=sight*sight;
@@ -1504,7 +1575,8 @@ function renderTerrain(){
   fogCv=document.createElement('canvas');fogCv.width=MW;fogCv.height=MH;fogCtx=fogCv.getContext('2d');fogImg=fogCtx.createImageData(MW,MH);
   buildTerrIso();
 }
-function miniSet(x,y){const t=tile[y*MW+x],v=vnoise(x/9,y/9,1);miniBaseCtx.fillStyle=t===WATER?'#2d5f86':t===FORD?'#5f95ad':t===TREE?'#1f4a26':`hsl(${80+v*20},35%,${30+v*10}%)`;miniBaseCtx.fillRect(x,y,1,1);}
+function miniSet(x,y){const t=tile[y*MW+x],v=vnoise(x/9,y/9,1);miniBaseCtx.fillStyle=t===WATER?'#2d5f86':t===FORD?'#5f95ad':t===TREE?'#1f4a26':`hsl(${80+v*20},35%,${30+v*10}%)`;miniBaseCtx.fillRect(x,y,1,1);
+  const k=gridAt(SG,(x+.5)*TS,(y+.5)*TS),hh=hAt((x+.5)*TS,(y+.5)*TS);if(hh>1){miniBaseCtx.fillStyle=k>1?`rgba(255,236,190,${Math.min(.45,(k-1)*0.9)})`:`rgba(0,0,0,${Math.min(.45,(1-k)*0.9)})`;miniBaseCtx.fillRect(x,y,1,1);}}
 function redrawArea(cx,cy){
   tctx.save();tctx.beginPath();tctx.rect((cx-1)*TS,(cy-1)*TS,3*TS,3*TS);tctx.clip();
   drawTerrainRegion(tctx,cx-2,cy-2,cx+2,cy+2);
@@ -1516,9 +1588,34 @@ const cv=document.getElementById('c');let ctx=cv.getContext('2d');
 let VW=0,VH=0;
 const IC=0.7071,IS=0.3536;
 const ISO_X0=-WH*IC,ISO_W=(WW+WH)*IC,ISO_H=(WW+WH)*IS;
-function toS(x,y){return {x:(x-y)*IC,y:(x+y)*IS};}
+function toS(x,y){return {x:(x-y)*IC,y:(x+y)*IS-(HF!==null?HF:hAt(x,y))};}
 function toW(ix,iy){const a=ix/IC,b=iy/IS;return {x:(a+b)/2,y:(b-a)/2};}
-function P3(x,y,z){return [(x-y)*IC,(x+y)*IS-(z||0)];}
+// screen (iso) -> world point on the (hilly) ground
+function toWL(ix,iy){if(!HILLS.length)return toW(ix,iy);let sy=iy;for(let k=0;k<8;k++){const w=toW(ix,sy),n=iy+hAt(w.x,w.y);if(Math.abs(n-sy)<0.05){sy=n;break;}sy=n;}return toW(ix,sy);}
+function P3(x,y,z){return [(x-y)*IC,(x+y)*IS-(z||0)-(HF!==null?HF:hAt(x,y))];}
+// shift the current (ground or iso) transform up by h screen-iso pixels
+function liftG(h){if(!h)return;const m=ctx.getTransform();ctx.setTransform(m.a,m.b,m.c,m.d,m.e,m.f-h*zoom);}
+// re-project a rectangle of an iso canvas so the ground rises over the hills (and bake hill light)
+let WTMP=null;
+function warpIso(dst,sc,rx,ry,rw,rh,src,shadeOn,bg){
+  const W=dst.canvas.width,Hc=dst.canvas.height;rx=Math.floor(rx);ry=Math.floor(ry);let rx1=Math.ceil(rx+rw),ry1=Math.ceil(ry+rh);
+  if(rx<0)rx=0;if(ry<0)ry=0;if(rx1>W)rx1=W;if(ry1>Hc)ry1=Hc;rw=rx1-rx;rh=ry1-ry;if(rw<=0||rh<=0)return;
+  const ext=Math.ceil((HILL_A+2)*sc)+2,th=rh+ext;
+  if(!WTMP)WTMP=document.createElement('canvas');if(WTMP.width<rw||WTMP.height<th){WTMP.width=Math.max(rw,WTMP.width);WTMP.height=Math.max(th,WTMP.height);}
+  const g=WTMP.getContext('2d',{willReadFrequently:true});g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,rw,th);if(bg){g.fillStyle=bg;g.fillRect(0,0,rw,th);}
+  g.setTransform(IC*sc,IS*sc,-IC*sc,IS*sc,-ISO_X0*sc-rx,-ry);src(g);g.setTransform(1,0,0,1,0,0);
+  const S=g.getImageData(0,0,rw,th).data,out=dst.createImageData(rw,rh),D=out.data,isc=1/sc;
+  for(let px=0;px<rw;px++){const ix=(rx+px+0.5)*isc+ISO_X0,a=ix/IC;let sy=(ry+0.5)*isc;
+    for(let py=0;py<rh;py++){const iy=(ry+py+0.5)*isc;if(py===0)sy=iy;else sy+=isc;
+      let wx=0,wy=0,h=0;for(let k=0;k<3;k++){const b=sy/IS;wx=(a+b)/2;wy=(b-a)/2;h=gridAt(HG,wx,wy);const n=iy+h;if(Math.abs(n-sy)<0.02){sy=n;break;}sy=n;}
+      let fy=sy*sc-ry-0.5;if(fy<0)fy=0;if(fy>th-1.001)fy=th-1.001;const y0=fy|0,f=fy-y0,i0=(y0*rw+px)*4,i1=i0+rw*4,o=(py*rw+px)*4;
+      let r=S[i0]+(S[i1]-S[i0])*f,gg=S[i0+1]+(S[i1+1]-S[i0+1])*f,bb=S[i0+2]+(S[i1+2]-S[i0+2])*f;const al=S[i0+3]+(S[i1+3]-S[i0+3])*f;
+      if(shadeOn&&h>0.05){const k=gridAt(SG,wx,wy);r*=k>1?k*1.03:k;gg*=k;bb*=k>1?k*0.95:k*1.04;}
+      D[o]=r;D[o+1]=gg;D[o+2]=bb;D[o+3]=al;}}
+  dst.putImageData(out,rx,ry);
+}
+function hillBoxes(sc){return HILLS.map(h=>{const cx=(h.x-h.y)*IC,cy=(h.x+h.y)*IS,R=h.r;return [(cx-2*R*IC-ISO_X0)*sc-2,(cy-2*R*IS-HILL_A-4)*sc-2,(4*R*IC)*sc+4,(4*R*IS+HILL_A+8)*sc+4];});}
+function hillNear(x0,y0,x1,y1){for(const h of HILLS)if(rectDist(h.x,h.y,x0,y0,x1,y1)<h.r+TS)return true;return false;}
 function viewH(){return VH-PANEL_H;}
 function resize(){VW=cv.width=innerWidth;VH=cv.height=innerHeight;clampCam();makeVig();}
 function minZoom(){return Math.max(0.5,VW/(ISO_W+200));}
@@ -1535,11 +1632,15 @@ function centerOn(x,y){const s=toS(x,y);cam.x=s.x-VW/2/zoom;cam.y=s.y-viewH()/2/
 
 let terrIso=null,tisoCtx=null,fogIso=null,fogIsoCtx=null;const FK=1/6;
 function buildTerrIso(){terrIso=document.createElement('canvas');terrIso.width=Math.ceil(ISO_W);terrIso.height=Math.ceil(ISO_H);tisoCtx=terrIso.getContext('2d');
-  tisoCtx.fillStyle='#0a0806';tisoCtx.fillRect(0,0,terrIso.width,terrIso.height);tisoCtx.setTransform(IC,IS,-IC,IS,-ISO_X0,0);tisoCtx.drawImage(terr,0,0);
+  tisoCtx.fillStyle='#0a0806';tisoCtx.fillRect(0,0,terrIso.width,terrIso.height);tisoCtx.setTransform(IC,IS,-IC,IS,-ISO_X0,0);tisoCtx.drawImage(terr,0,0);tisoCtx.setTransform(1,0,0,1,0,0);
+  for(const b of hillBoxes(1))warpIso(tisoCtx,1,b[0],b[1],b[2],b[3],g=>g.drawImage(terr,0,0),true,'#0a0806');
   fogIso=document.createElement('canvas');fogIso.width=Math.ceil(ISO_W*FK);fogIso.height=Math.ceil(ISO_H*FK);fogIsoCtx=fogIso.getContext('2d');}
-function updTerrIso(x0,y0,w,h){if(!tisoCtx)return;tisoCtx.save();tisoCtx.setTransform(IC,IS,-IC,IS,-ISO_X0,0);tisoCtx.beginPath();tisoCtx.rect(x0,y0,w,h);tisoCtx.clip();tisoCtx.drawImage(terr,x0,y0,w,h,x0,y0,w,h);tisoCtx.restore();}
+function updTerrIso(x0,y0,w,h){if(!tisoCtx)return;
+  if(hillNear(x0,y0,x0+w,y0+h)){const ax=(x0-(y0+h))*IC-ISO_X0,bx=((x0+w)-y0)*IC-ISO_X0,ay=(x0+y0)*IS-HILL_A-4,by=(x0+w+y0+h)*IS+2;
+    warpIso(tisoCtx,1,ax-2,ay,bx-ax+4,by-ay,g=>g.drawImage(terr,0,0),true,'#0a0806');return;}tisoCtx.save();tisoCtx.setTransform(IC,IS,-IC,IS,-ISO_X0,0);tisoCtx.beginPath();tisoCtx.rect(x0,y0,w,h);tisoCtx.clip();tisoCtx.drawImage(terr,x0,y0,w,h,x0,y0,w,h);tisoCtx.restore();}
 function updFogIso(){if(!fogIsoCtx)return;fogIsoCtx.setTransform(1,0,0,1,0,0);fogIsoCtx.clearRect(0,0,fogIso.width,fogIso.height);
-  fogIsoCtx.setTransform(IC*FK,IS*FK,-IC*FK,IS*FK,-ISO_X0*FK,0);fogIsoCtx.imageSmoothingEnabled=true;fogIsoCtx.drawImage(fogCv,0,0,MW,MH,0,0,WW,WH);}
+  fogIsoCtx.setTransform(IC*FK,IS*FK,-IC*FK,IS*FK,-ISO_X0*FK,0);fogIsoCtx.imageSmoothingEnabled=true;fogIsoCtx.drawImage(fogCv,0,0,MW,MH,0,0,WW,WH);
+  if(HILLS.length&&settings.balloon!=='on'){fogIsoCtx.setTransform(1,0,0,1,0,0);for(const b of hillBoxes(FK))warpIso(fogIsoCtx,FK,b[0],b[1],b[2],b[3],g=>{g.imageSmoothingEnabled=true;g.drawImage(fogCv,0,0,MW,MH,0,0,WW,WH);},false,null);}}
 // ---------- sprite cache (static parts cached, animated parts drawn live) ----------
 let BM=0,RCTX=null,cacheBudget=4,zStable=1,lastZ=0;
 const NOOP=(()=>{const o={},pr=CanvasRenderingContext2D.prototype;for(const k of Object.getOwnPropertyNames(pr)){let v;try{v=pr[k];}catch(e){continue;}if(typeof v==='function')o[k]=function(){};}
@@ -1571,8 +1672,8 @@ function drawBldC(b){
 function drawMineC(m){const box=isoBoxW(m.x-34,m.y-34,m.x+34,m.y+34,26,4);
   sprDraw('m'+m.id,m.res,box,()=>rockPile(m.x,m.y,m.res,m.tx*7+m.ty),m.res==='g'?()=>rockPile(m.x,m.y,m.res,m.tx*7+m.ty):null);}
 // ground-space sprites: draw callback uses world coordinates
-function groundSpr(key,ver,x0,y0,x1,y1,fn){const box=isoBoxW(x0,y0,x1,y1,0,2);
-  sprDraw(key,ver,box,()=>{if(BM===1){ctx.save();ctx.transform(IC,IS,-IC,IS,0,0);fn();ctx.restore();}else fn();});}
+function groundSpr(key,ver,x0,y0,x1,y1,fn){const h=hAt((x0+x1)/2,(y0+y1)/2),of=HF;HF=h;const box=isoBoxW(x0,y0,x1,y1,0,2);HF=of;
+  sprDraw(key,ver,box,()=>{if(BM===1){ctx.save();ctx.translate(0,-h);ctx.transform(IC,IS,-IC,IS,0,0);fn();ctx.restore();}else{ctx.save();liftG(h);fn();ctx.restore();}});}
 // ---------- drawing helpers ----------
 const LN='rgba(28,18,8,.55)';
 const _rgbC={};
@@ -1889,15 +1990,16 @@ function drawFieldG(b,x0,y0,w,h){
 }
 const FIELD_FR=16;
 function drawFieldC(b,x0,y0,w){
-  if(!b.done){drawFieldG(b,x0,y0,w,w);return;}
+  const hc=hAt(x0+w/2,y0+w/2);
+  if(!b.done){ctx.save();liftG(hc);drawFieldG(b,x0,y0,w,w);ctx.restore();return;}
   const P2=Math.PI*2,ph=((amb*1.5+b.id)%P2+P2)%P2,f=Math.floor(ph/P2*FIELD_FR)%FIELD_FR;
-  const box=isoBoxW(0,0,w,w,0,3),o=toS(x0,y0),bx={x:box.x+o.x,y:box.y+o.y,w:box.w,h:box.h};
+  const of=HF;HF=0;const box=isoBoxW(0,0,w,w,0,3),o=toS(x0,y0);HF=of;o.y-=hc;const bx={x:box.x+o.x,y:box.y+o.y,w:box.w,h:box.h};
   const key='f'+b.owner+'_'+w+'_'+f;let c=SPR.get(key);
-  if(zStable<0.15){drawFieldG(b,x0,y0,w,w);return;}
-  if(!c||c.z!==zoom){if(cacheBudget<=0){drawFieldG(b,x0,y0,w,w);return;}cacheBudget--;
+  if(zStable<0.15){ctx.save();liftG(hc);drawFieldG(b,x0,y0,w,w);ctx.restore();return;}
+  if(!c||c.z!==zoom){if(cacheBudget<=0){ctx.save();liftG(hc);drawFieldG(b,x0,y0,w,w);ctx.restore();return;}cacheBudget--;
     const cvs=(c&&c.cv)||document.createElement('canvas'),W=Math.ceil(box.w*zoom),H=Math.ceil(box.h*zoom);cvs.width=W;cvs.height=H;
     const g=cvs.getContext('2d');g.setTransform(zoom*IC,zoom*IS,-zoom*IC,zoom*IS,-box.x*zoom,-box.y*zoom);
-    const old=ctx,oa=amb;ctx=g;amb=(f+0.5)/FIELD_FR*P2/1.5;try{drawFieldG({id:0,owner:b.owner,done:true,prog:1},0,0,w,w);}finally{ctx=old;amb=oa;}
+    const old=ctx,oa=amb;ctx=g;amb=(f+0.5)/FIELD_FR*P2/1.5;HF=0;try{drawFieldG({id:0,owner:b.owner,done:true,prog:1},0,0,w,w);}finally{ctx=old;amb=oa;HF=of;}
     c={cv:cvs,z:zoom,v:0,x:box.x,y:box.y};SPR.set(key,c);}
   c.t=amb;const m=ctx.getTransform();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(c.cv,Math.round((bx.x-cam.x)*zoom),Math.round((bx.y-cam.y)*zoom));ctx.setTransform(m);
 }
@@ -2069,7 +2171,7 @@ function drawUnit(u){
     const f=Object.assign({},u,{x:0,y:0,ang:A*UP2/32,kills:0});const oc=ctx,og=gameTime,oa=amb;ctx=g;
     if(fr>=0){const tgt=(fr+0.5)/12*UP2;gameTime=((big?tgt/1.5:tgt)-u.id)/11;}
     if(big)amb=((tail+0.5)/3*UP2-u.id)/7;
-    try{drawUnitLive(f);}finally{ctx=oc;gameTime=og;amb=oa;g.restore();}
+    const ohf=HF;HF=0;try{drawUnitLive(f);}finally{ctx=oc;gameTime=og;amb=oa;HF=ohf;g.restore();}
     UA.map.set(key,c);}
   const s=toS(u.x,u.y),m=ctx.getTransform();ctx.setTransform(1,0,0,1,0,0);
   ctx.drawImage(c.a.c,c.x,c.y,UA.cw,UA.ch,Math.round((s.x-cam.x)*zoom)-UA.ox,Math.round((s.y-cam.y)*zoom)-UA.oy,UA.cw,UA.ch);ctx.setTransform(m);
@@ -2153,7 +2255,7 @@ function render(){
   {const sx=Math.max(0,cam.x-ISO_X0),sy=Math.max(0,cam.y),sw=Math.min(terrIso.width-sx,VW/zoom+2),sh=Math.min(terrIso.height-sy,VH/zoom+2);if(sw>0&&sh>0)ctx.drawImage(terrIso,sx,sy,sw,sh,ISO_X0+sx,sy,sw,sh);}
   groundT();
   drawGlints(vb);
-  for(const c of corpses)if(inVB(c.x,c.y)&&vis[clamp(Math.floor(c.y/TS),0,MH-1)*MW+clamp(Math.floor(c.x/TS),0,MW-1)])drawCorpse(c);
+  for(const c of corpses)if(inVB(c.x,c.y)&&vis[clamp(Math.floor(c.y/TS),0,MH-1)*MW+clamp(Math.floor(c.x/TS),0,MW-1)]){ctx.save();liftG(hAt(c.x,c.y));drawCorpse(c);ctx.restore();}
   for(const m of mines)if(!m.dead&&inVB(m.x,m.y,80)&&explored(m))groundSpr('d'+m.id,m.res,m.x-56,m.y-56,m.x+56,m.y+56,()=>depGround(m));
   for(const b of blds){if(b.dead||!inVB(b.x,b.y,200))continue;if(!ally(b.owner,LOC)&&!explored(b))continue;
     const x0=b.tx*TS,y0=b.ty*TS,w=b.s*TS;
@@ -2166,10 +2268,12 @@ function render(){
     if(b.done){const H=BH[b.type]||30;groundSpr('g'+b.id,'1',x0-24,y0-24,x0+w+H*0.75+24,y0+w+48,gd);}else gd();
   }
   for(const id of sel){const e=byId.get(id);if(!e||e.dead)continue;const col=e.owner===LOC?'#7fe36b':foe(e.owner,LOC)?'#ff5a4a':'#ffd65a';
+    groundT();liftG(hAt(e.x,e.y));
     if(e.kind==='unit'){if(e.inside)continue;ctx.strokeStyle=col;ctx.globalAlpha=0.35;ctx.lineWidth=4;ctx.beginPath();ctx.arc(e.x,e.y,e.r+4,0,7);ctx.stroke();ctx.globalAlpha=1;ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(e.x,e.y,e.r+4,0,7);ctx.stroke();}
     else{const r=eRect(e);ctx.strokeStyle=col;ctx.lineWidth=2;ctx.strokeRect(r[0]+2,r[1]+2,r[2]-r[0]-4,r[3]-r[1]-4);}}
-  for(const f of fx)if(f.k==='marker'){const k=f.t/f.life;ctx.strokeStyle=f.c;ctx.lineWidth=2;ctx.globalAlpha=1-k;ctx.beginPath();ctx.arc(f.x,f.y,16*(1-k)+3,0,7);ctx.stroke();ctx.globalAlpha=1;}
-  ctx.lineWidth=1;
+  groundT();
+  for(const f of fx)if(f.k==='marker'){groundT();liftG(hAt(f.x,f.y));const k=f.t/f.life;ctx.strokeStyle=f.c;ctx.lineWidth=2;ctx.globalAlpha=1-k;ctx.beginPath();ctx.arc(f.x,f.y,16*(1-k)+3,0,7);ctx.stroke();ctx.globalAlpha=1;}
+  ctx.lineWidth=1;groundT();
   // ===== upright pass
   upT();
   const list=[];
@@ -2181,12 +2285,13 @@ function render(){
   for(const u of units){if(u.dead||u.inside)continue;if(!ally(u.owner,LOC)&&!visibleAt(u.x,u.y))continue;const q=toS(u.x,u.y);if(onScr(q.x,q.y,40))list.push({d:u.x+u.y,t:5,e:u});}
   list.sort((a,b)=>a.d-b.d);
   for(const o of list){
-    if(o.t===1)drawTreeAt(o.x,o.y);
-    else if(o.t===2)drawMineC(o.e);
-    else if(o.t===3)drawBldC(o.e);
-    else if(o.t===4)scarecrow(o.e.x+22,o.e.y-12);
-    else drawUnit(o.e);
+    if(o.t===1){HF=hAt((o.x+.5)*TS,(o.y+.5)*TS);drawTreeAt(o.x,o.y);}
+    else if(o.t===2){HF=hAt(o.e.x,o.e.y);drawMineC(o.e);}
+    else if(o.t===3){HF=hAt(o.e.x,o.e.y);drawBldC(o.e);}
+    else if(o.t===4){HF=hAt(o.e.x,o.e.y);scarecrow(o.e.x+22,o.e.y-12);}
+    else{HF=null;drawUnit(o.e);}
   }
+  HF=null;
   for(const f of forms.values()){const q=toS(f.x,f.y);if(onScr(q.x,q.y,120))drawFormBanner(f);}
   for(const p of projs){const q=toS(p.x,p.y);if(p.ground){ctx.fillStyle='#1a1a1a';ctx.beginPath();ctx.arc(q.x,q.y-p.h,2.6,0,7);ctx.fill();}else{ctx.fillStyle='#222';ctx.beginPath();ctx.arc(q.x,q.y-18,2.2,0,7);ctx.fill();}}
   for(const f of fx)if(f.k!=='marker'){const q=toS(f.x,f.y);if(onScr(q.x,q.y,60))drawFx(f);}
@@ -2209,13 +2314,14 @@ function render(){
     if(sw>0&&sh>0)ctx.drawImage(fogIso,sx*FK,sy*FK,sw*FK,sh*FK,ISO_X0+sx,sy,sw,sh);}
   groundT();
   // ===== placement ghost
-  if(placing&&placing.type==='shaft'){ctx.setLineDash([8,6]);ctx.lineWidth=3;ctx.strokeStyle=`rgba(255,214,90,${0.5+0.4*Math.sin(amb*5)})`;for(const m of mines)if(!m.dead&&depFree(m)&&explored(m)){const r=eRect(m);ctx.strokeRect(r[0]-4,r[1]-4,r[2]-r[0]+8,r[3]-r[1]+8);}ctx.setLineDash([]);ctx.lineWidth=1;}
+  if(placing&&placing.type==='shaft'){ctx.setLineDash([8,6]);ctx.lineWidth=3;ctx.strokeStyle=`rgba(255,214,90,${0.5+0.4*Math.sin(amb*5)})`;for(const m of mines)if(!m.dead&&m.res!=='s'&&depFree(m)&&explored(m)){const r=eRect(m);ctx.strokeRect(r[0]-4,r[1]-4,r[2]-r[0]+8,r[3]-r[1]+8);}ctx.setLineDash([]);ctx.lineWidth=1;}
   if(placing&&mouse.in){const s=BT[placing.type].size;let tx=Math.round(mouse.wx/TS-s/2),ty=Math.round(mouse.wy/TS-s/2),ok;
-    if(placing.type==='shaft'){const dp=depAt(mouse.wx,mouse.wy);if(dp){tx=dp.tx;ty=dp.ty;}ok=depFree(dp)&&explored(dp)&&afford(LOC,BT.shaft.cost);}
+    if(placing.type==='shaft'){const dp=depAt(mouse.wx,mouse.wy);if(dp){tx=dp.tx;ty=dp.ty;}ok=depFree(dp)&&dp.res!=='s'&&explored(dp)&&afford(LOC,BT.shaft.cost);}
     else ok=validPlace(placing.type,tx,ty,LOC,0)&&afford(LOC,BT[placing.type].cost);
+    const hc=hAt((tx+s/2)*TS,(ty+s/2)*TS);liftG(hc);
     ctx.fillStyle=ok?'rgba(80,220,80,.28)':'rgba(230,50,40,.38)';ctx.fillRect(tx*TS,ty*TS,s*TS,s*TS);ctx.strokeStyle=ok?'#7fe36b':'#ff4a3a';ctx.lineWidth=2;ctx.strokeRect(tx*TS+1,ty*TS+1,s*TS-2,s*TS-2);ctx.lineWidth=1;
     upT();ctx.globalAlpha=0.62;const g={type:placing.type,owner:0,tx,ty,s,x:(tx+s/2)*TS,y:(ty+s/2)*TS,done:true,prog:1,hp:1,maxhp:1,id:0,workers:[],cap:5,res:'g'};
-    if(placing.type==='field'){groundT();drawFieldG(g,tx*TS,ty*TS,s*TS,s*TS);}else drawBldIso(g);ctx.globalAlpha=1;}
+    if(placing.type==='field'){groundT();liftG(hc);drawFieldG(g,tx*TS,ty*TS,s*TS,s*TS);}else{HF=hc;drawBldIso(g);HF=null;}ctx.globalAlpha=1;}
   upT();drawBirds();
   // ===== screen pass
   ctx.setTransform(1,0,0,1,0,0);
@@ -2277,11 +2383,11 @@ function updCursor(){
 
 // ======================= MINIMAP (diamond) =======================
 const mini=document.getElementById('mini'),mctx=mini.getContext('2d');
-const MM_W=232,MM_H=116;mini.width=MM_W;mini.height=MM_H;
-const MMK=MM_W/ISO_W;
+const MM_W=184,MM_H=184;mini.width=MM_W;mini.height=MM_H;
+const MMK=MM_W/ISO_W,MMKY=MM_H/ISO_H;
 function renderMini(){
   mctx.setTransform(1,0,0,1,0,0);mctx.clearRect(0,0,MM_W,MM_H);
-  mctx.setTransform(MMK*IC,MMK*IS,-MMK*IC,MMK*IS,-ISO_X0*MMK,0);
+  mctx.setTransform(MMK*IC,MMKY*IS,-MMK*IC,MMKY*IS,-ISO_X0*MMK,0);
   mctx.imageSmoothingEnabled=false;mctx.drawImage(miniBaseCv,0,0,MW,MH,0,0,WW,WH);
   mctx.imageSmoothingEnabled=true;mctx.drawImage(fogCv,0,0,MW,MH,0,0,WW,WH);
   for(const m of mines)if(!m.dead&&explored(m)){mctx.fillStyle=m.res==='g'?'#ffd65a':m.res==='s'?'#d8d8d8':m.res==='c'?'#111':'#c0703a';mctx.fillRect(m.tx*TS,m.ty*TS,2*TS,2*TS);}
@@ -2289,13 +2395,14 @@ function renderMini(){
   for(const u of units){if(u.dead||u.inside)continue;if(!ally(u.owner,LOC)&&!visibleAt(u.x,u.y))continue;mctx.fillStyle=P[u.owner]?P[u.owner].mini2:'#ff7a6a';mctx.fillRect(u.x-40,u.y-40,80,80);}
   for(const p of pings){mctx.strokeStyle=`rgba(255,60,40,${p.t/3})`;mctx.lineWidth=90;mctx.beginPath();mctx.arc(p.x,p.y,300+((3-p.t)*500)%1000,0,7);mctx.stroke();}
   mctx.setTransform(1,0,0,1,0,0);
-  mctx.strokeStyle='#fff';mctx.lineWidth=1;mctx.strokeRect((cam.x-ISO_X0)*MMK,cam.y*MMK,VW/zoom*MMK,viewH()/zoom*MMK);
+  mctx.strokeStyle='#fff';mctx.lineWidth=1;mctx.strokeRect((cam.x-ISO_X0)*MMK,cam.y*MMKY,VW/zoom*MMK,viewH()/zoom*MMKY);
 }
-function miniPos(e){const r=mini.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*MM_W,my=(e.clientY-r.top)/r.height*MM_H;const w=toW(mx/MMK+ISO_X0,my/MMK);return {x:clamp(w.x,0,WW-1),y:clamp(w.y,0,WH-1)};}
+function miniPos(e){const r=mini.getBoundingClientRect(),mx=(e.clientX-r.left)/r.width*MM_W,my=(e.clientY-r.top)/r.height*MM_H;const w=toW(mx/MMK+ISO_X0,my/MMKY);return {x:clamp(w.x,0,WW-1),y:clamp(w.y,0,WH-1)};}
 
 // ======================= ICONS / PORTRAITS (Cossacks 3 style) =======================
 const ICON={res:{},cmd:{}};
-function iconCanvas(w,h,bg,fn){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.scale(2,2);
+function iconCanvas(w,h,bg,fn){const ohf=HF;HF=0;try{return iconCanvas0(w,h,bg,fn);}finally{HF=ohf;}}
+function iconCanvas0(w,h,bg,fn){const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.scale(2,2);
   if(bg){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#5f7486');gr.addColorStop(0.5,'#a9b39a');gr.addColorStop(0.62,'#6f8a48');gr.addColorStop(1,'#2c3e1c');g.fillStyle=gr;g.fillRect(0,0,w,h);
     g.fillStyle='rgba(255,240,200,.18)';g.beginPath();g.ellipse(w*0.3,h*0.25,w*0.35,h*0.12,0,0,7);g.fill();}
   const old=ctx;ctx=g;try{fn(g);}catch(e){console.error(e);}ctx=old;
@@ -2324,7 +2431,7 @@ function drawResIcon(g,k){
     lump(8,17,5.5,1);lump(17,17,5,2);lump(12.5,10,5,3);return;}
 }
 function unitIcon(t){return iconCanvas(56,56,true,g=>{const big=t==='cav'||t==='hetman';g.translate(big?27:28,big?54:55);const k=big?2.1:2.7;g.scale(k,k);
-  drawUnit({type:t,owner:LOC,x:0,y:0,ang:Math.PI*0.32,moving:false,id:(t.length*7)%5,kills:0,st:'idle',atkAnim:0,r:8,form:0,working:t==='peasant',carry:0,hp:1,maxhp:1});});}
+  drawUnitLive({type:t,owner:LOC,x:0,y:0,ang:Math.PI*0.32,moving:false,id:(t.length*7)%5,kills:0,st:'idle',atkAnim:0,r:8,form:0,working:t==='peasant',carry:0,hp:1,maxhp:1});});}
 function bldIcon(t){return iconCanvas(56,56,true,g=>{const s=BT[t].size,H=BH[t]||30,W=2*s*TS*IC+14,Hh=2*s*TS*IS+H+8,k=Math.min(54/W,50/Hh);
   g.translate(28,53-2*s*TS*IS*k);g.scale(k,k);
   const b={type:t,owner:LOC,tx:0,ty:0,s,x:s*TS/2,y:s*TS/2,done:true,prog:1,hp:1,maxhp:1,id:9,workers:[1],cap:5,res:'g',anim:1,queue:[]};
@@ -2388,15 +2495,16 @@ function updInfo(){
   const es=sel.map(id=>byId.get(id)).filter(e=>e&&!e.dead);
   let h='';
   if(!es.length){
-    h=`<h3>${NAT[natOf(LOC)].full}</h3><div class="st">Виділи загін рамкою (ЛКМ) і віддавай накази ПКМ.<br>`+(P.length>2||LOC!==0?`Гравців: ${P.length}. Союзники — ${P.filter((p,o)=>o!==LOC&&ally(o,LOC)).map(p=>p.name).join(', ')||'немає'}.<br>`:'Ворожа Ратуша — на північному сході, за Дніпром.<br>')+
+    h=`<h3>${NAT[natOf(LOC)].full}</h3><div class="st">Виділи загін рамкою (ЛКМ) і віддавай накази ПКМ.<br>`+(P.length>2||LOC!==0?`Гравців: ${P.length}. Союзники — ${P.filter((p,o)=>o!==LOC&&ally(o,LOC)).map(p=>p.name).join(', ')||'немає'}.<br>`:'Ворожа Ратуша — на північному сході, за пагорбами.<br>')+
       (isPeace()?`Перемир'я ще ${fmtT(settings.peace*60-gameTime)}<br>`:'')+
       `${AI.nextWave<1e8?`Хвиля ворога: ${gameTime<AI.nextWave?'через '+fmtT(AI.nextWave-gameTime):'будь-якої миті'}<br>`:''}Військо їсть: ${(P[LOC].eat*60).toFixed(0)} їжі/хв</div>`;
   } else if(es.length===1){
     const e=es[0];
-    if(e.kind==='mine'){h=`<h3><span class="big">${RES_I[e.res]}</span>${MINE_N[e.res]}</h3><div class="st">Невичерпне родовище.<br>${depFree(e)?'Виділи селянина й збудуй тут <b>Шахту</b> [G].':'Тут уже стоїть шахта.'}<br>Один робітник дає ${(MINE_RATE[e.res]*60).toFixed(0)} за хвилину.</div>`;}
+    if(e.kind==='mine'&&e.res==='s'){h=`<h3><span class="big">${RES_I[e.res]}</span>${MINE_N[e.res]}</h3><div class="st">Невичерпне родовище.<br>Виділи селян і клацни правою кнопкою по каменю — вони ламатимуть його й носитимуть на Склад чи до Ратуші, як деревину.</div>`;}
+    else if(e.kind==='mine'){h=`<h3><span class="big">${RES_I[e.res]}</span>${MINE_N[e.res]}</h3><div class="st">Невичерпне родовище.<br>${depFree(e)?'Виділи селянина й збудуй тут <b>Шахту</b> [G].':'Тут уже стоїть шахта.'}<br>Один робітник дає ${(MINE_RATE[e.res]*60).toFixed(0)} за хвилину.</div>`;}
     else if(e.kind==='unit'){const d=Object.assign({},UT[e.type],{name:uName(e.owner,e.type)});const rk=rank(e);
       h=`<h3><span class="big">${d.icon}</span>${d.name}${foe(e.owner,LOC)?' ('+(P[e.owner].name||'ворог')+')':(e.owner!==LOC&&e.owner>=0?' (союзник)':'')}</h3><div class="hp"><i style="width:${100*e.hp/e.maxhp}%"></i></div>
-      <div class="st">Здоров'я ${Math.ceil(e.hp)}/${e.maxhp} · Атака ${atkOf(e).toFixed(0)}${d.range?' · Дальн. '+d.range:''} · Броня ${armorOf(e)}<br>`+
+      <div class="st">Здоров'я ${Math.ceil(e.hp)}/${e.maxhp} · Атака ${atkOf(e).toFixed(0)}${d.range?' · Дальн. '+Math.round(rangeOf(e,null))+(hillK(e)>0.15?' (пагорб)':''):''} · Броня ${armorOf(e)}<br>`+
       (e.owner===LOC&&e.orders&&e.orders.length?`Наказів у черзі: <b>${e.orders.length}</b><br>`:'')+(rk?`Ранг: ${'★'.repeat(rk)} (${e.kills} перемог)<br>`:'')+(nearHetman(e)?'Поруч гетьман: +20% атаки, +1 броня<br>':'')+
       `${e.owner===LOC?stText(e):''}<br><i>${d.desc}</i></div>`;}
     else {const d=BT[e.type];
@@ -2422,16 +2530,18 @@ function btn(act,icon,key,cost,tip,ok,extra){return `<div class="btn${ok?'':' no
 function updCmds(){
   const es=sel.map(id=>byId.get(id)).filter(e=>e&&!e.dead&&e.owner===LOC);
   const us=es.filter(e=>e.kind==='unit'),peas=us.filter(u=>u.type==='peasant'),mil=us.filter(u=>u.type!=='peasant'),inf=mil.filter(u=>UT[u.type].inf);
-  const b=selBld();
+  const b=selBld(),grp=selBlds(),gt=grp.length>1&&BT[grp[0].type].trains?grp:null;
   let sig=es.map(e=>e.id).join(',')+'|'+(b?b.queue.map(q=>q.t).join(',')+b.done+b.owner:'')+'|'+us.map(u=>u.form).join(',')+'|';
   const affs=[];
   if(peas.length)for(const t of BUILD_LIST)affs.push(afford(LOC,BT[t].cost)?1:0);
   if(b&&b.done){for(const t of (BT[b.type].trains||[]))affs.push(afford(LOC,uc(LOC,t))&&canQueue(LOC,'u',t)?1:0);for(const t of (BT[b.type].ups||[]))affs.push(afford(LOC,UPG[t].cost)?1:0,P[LOC].up[t]?1:0,canQueue(LOC,'up',t)?1:0);if(BT[b.type].market)affs.push(...RK.map(k=>P[LOC].res[k]>=100?1:0),P[LOC].res.g>=80?1:0);}
+  if(gt){for(const t of BT[gt[0].type].trains)affs.push(afford(LOC,uc(LOC,t))&&canQueue(LOC,'u',t)?1:0);sig+=gt.map(x=>x.queue.map(q=>q.t).join(',')+x.loop).join(';');}
   sig+=affs.join('')+(b?'|'+b.loop+'|'+b.lvl+'|'+(b.workers?b.workers.length:0)+'|'+b.queue.map(q=>q.k+q.t).join(','):'');
   if(sig===lastCmdSig&&!uiDirty)return;lastCmdSig=sig;
   let h='';
   if(peas.length){
-    for(const t of BUILD_LIST){const d=BT[t];h+=btn('build:'+t,d.icon,BKEY[t],fmtCost(d.cost),`<b>${d.name}</b> [${BKEY[t]}]<br>${fmtCost(d.cost)}<br>${d.desc}`,afford(LOC,d.cost));}
+    const MIL=['barracks','stable','smithy'],bb=t=>{const d=BT[t];return btn('build:'+t,d.icon+`<span class="nm">${d.name}</span>`,BKEY[t],fmtCost(d.cost),`<b>${d.name}</b> [${BKEY[t]}] — ${d.role}<br>${fmtCost(d.cost)}<br>${d.desc}`,afford(LOC,d.cost),' bd'+(MIL.includes(t)?' mil':''));};
+    h+=BUILD_LIST.filter(t=>!MIL.includes(t)).map(bb).join('')+'<div class="sep"></div>'+MIL.map(bb).join('');
   }
   if(us.length){
     h+=btn('stop',ICON.cmd.stop,'S','','<b>Стоп</b> [S]',true);
@@ -2460,6 +2570,11 @@ function updCmds(){
       if(d.trains)h+='<div class="lbl" style="margin-top:3px">'+(TCH.on?'Тап по карті — точка збору · ⇧ + довгий тап по кнопці — безкінечно ∞':'ПКМ по карті — точка збору · Shift+ПКМ по кнопці — безкінечно ∞')+'</div>';
     }
   }
+  if(gt){const tr=BT[gt[0].type].trains;
+    tr.forEach((t,i)=>{const u=UT[t];const n=gt.reduce((a,x)=>a+x.queue.filter(q=>q.k==='u'&&q.t===t).length,0),lp=gt.every(x=>x.loop===t);
+      const badge=(n?`<span class="n">${n}</span>`:'')+(lp?'<span class="inf">∞</span>':'');
+      h+=btn('train:'+t,u.icon+badge,TKEYS[i],fmtCost(uc(LOC,t)),`<b>${uName(LOC,t)}</b> [${TKEYS[i]}] — у всіх ${gt.length} будівлях<br>${fmtCost(uc(LOC,t))} за кожного · ${u.time}с<br>${u.desc}<br><span style="color:#c9b07a">ЛКМ — по одному з кожної · Shift+ЛКМ — по 5 · ПКМ −1<br><b>Shift+ПКМ — безкінечно ∞</b></span>`,afford(LOC,u.cost)&&canQueue(LOC,'u',t),lp?' lp':'');});
+    h+=`<div class="lbl" style="margin-top:3px">Виділено ${gt.length} будівель — наймання йде в усіх одночасно</div>`;}
   $('cmds').innerHTML=h;uiDirty=false;
 }
 function updQueueBar(){const b=selBld();if(!b||!b.queue.length)return;const el=document.querySelector('#cmds .btn.q');if(el){let pr=el.querySelector('.pr');if(!pr){pr=document.createElement('div');pr.className='pr';el.appendChild(pr);}pr.style.width=(100*Math.min(1,b.qT/qTime(b.queue[0])))+'%';}}
@@ -2521,7 +2636,7 @@ function snd(k,x,y){
 
 // ======================= INPUT =======================
 const mouse={x:0,y:0,wx:0,wy:0,in:false};let drag=null,midDrag=null,keys={},lastClick={t:0,id:0};
-function toWorld(){const w=toW(cam.x+mouse.x/zoom,cam.y+mouse.y/zoom);mouse.wx=w.x;mouse.wy=w.y;}
+function toWorld(){const w=toWL(cam.x+mouse.x/zoom,cam.y+mouse.y/zoom);mouse.wx=w.x;mouse.wy=w.y;}
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('#panel'))e.preventDefault();});
 cv.addEventListener('mousedown',e=>{
@@ -2531,7 +2646,8 @@ cv.addEventListener('mousedown',e=>{
     if(amoveMode){amClick(mouse.wx,mouse.wy,e.shiftKey);if(!e.shiftKey)amoveMode=false;return;}
     drag={x:e.clientX,y:e.clientY,active:false,shift:e.shiftKey};
   } else if(e.button===2){
-    if(placing){placing=null;return;}if(amoveMode){amoveMode=false;return;}
+    // Shift+right click while placing: stop placing and queue the order (e.g. build, then quarry stone)
+    if(placing){const n=placing.n;placing=null;if(!(e.shiftKey&&n>0))return;}if(amoveMode){amoveMode=false;return;}
     rightClick(mouse.wx,mouse.wy,e.shiftKey);
   } else if(e.button===1){midDrag={x:e.clientX,y:e.clientY};e.preventDefault();}
 });
@@ -2600,7 +2716,7 @@ window.addEventListener('keydown',e=>{
     if(k==='U'){doAct('unform');return;}
     if(us.some(u=>u.type==='peasant')){for(const t of BUILD_LIST)if(BKEY[t]===k){startPlacing(t);return;}}
   }
-  const b=selBld();if(b&&b.done&&BT[b.type].trains){const i=TKEYS.indexOf(k);if(i>=0&&BT[b.type].trains[i])doAct('train:'+BT[b.type].trains[i],{shift:e.shiftKey});}
+  const b=selBld()||selBlds()[0];if(b&&b.done&&BT[b.type].trains){const i=TKEYS.indexOf(k);if(i>=0&&BT[b.type].trains[i])doAct('train:'+BT[b.type].trains[i],{shift:e.shiftKey});}
 });
 window.addEventListener('keyup',e=>{keys[e.key]=false;if(e.key==='Shift'&&placing&&placing.n>0)placing=null;});
 window.addEventListener('blur',()=>{keys={};mouse.in=false;});
@@ -2869,7 +2985,7 @@ function amClickExec(wx,wy,shift){const us=myUnits();const hit=entityAt(wx,wy);
   mark({k:'marker',x:wx,y:wy,t:0,life:0.6,c:'#ff4a3a'});snd('click');}
 function tryPlace(wx,wy,shift){
   if(isCli()){const type=placing.type,s=BT[type].size,tx=Math.round(wx/TS-s/2),ty=Math.round(wy/TS-s/2);
-    if(type==='shaft'){const dep=depAt(wx,wy);if(!depFree(dep)||!explored(dep)){msg('Шахту будують лише на вільному родовищі: камінь, золото, залізо чи вугілля','#ffb36b');return;}}
+    if(type==='shaft'){const dep=depAt(wx,wy);if(dep&&dep.res==='s'){msg('Камінь добувають без шахти — просто відправ селян до каменю','#ffb36b');return;}if(!depFree(dep)||!explored(dep)){msg('Шахту будують лише на вільному родовищі: золото, залізо чи вугілля','#ffb36b');return;}}
     else if(!validPlace(type,tx,ty,LOC,0)){msg('Тут не можна будувати','#ffb36b');return;}
     if(!afford(LOC,BT[type].cost)){notEnough(BT[type].cost);placing=null;return;}
     netSend({t:'c',c:'place',a:[type,R1(wx),R1(wy),shift?1:0,placing.n],sel});snd('click');placing.n++;
@@ -3047,7 +3163,8 @@ function helpTouch(){const h=$('helpText2');if(!h||h.dataset.touch)return;h.data
 
 // ======================= LANGUAGE (English default, Ukrainian) =======================
 let LANG='en';try{LANG=localStorage.getItem('kozLang')||'en';}catch(e){}
-const TRD={"1 на 1": "1 vs 1", "2 на 2": "2 vs 2", "Будується лише на родовищі каменю, золота, заліза чи вугілля. Селяни працюють усередині (5 місць, розширюється до 15). Родовища невичерпні.": "Built only on a stone, gold, iron or coal deposit. Peasants work inside (5 places, expandable to 15). Deposits never run out.", "Збирає ресурси й будує. ПКМ по лісу, полю, копальні чи каменоломні — працювати. Беззахисного селянина ворог може захопити!": "Gathers resources and builds. Right-click a forest, field or mine to work. An unprotected peasant can be captured by the enemy!", "Ти — хост: обираєш режим, країни, команди й ботів. Твоя кімната з'явиться у списку в друзів. Можна грати й лише з ботами.": "You are the host: choose the mode, nations, teams and bots. Your room will appear in your friends' list. You can also play with bots only.", "Нескінченне джерело їжі. На полі працюють до 6 селян. Урожай носять до Млина або Ратуші. Військо постійно їсть!": "Endless source of food. Up to 6 peasants work a field and carry the harvest to the Mill or Town Hall. The army eats all the time!", "потрібні Сотник і Барабанщик) дає броню; каре — фортеця проти кінноти. Вб'ють сотника — стрій розсиплеться.": "needs an Officer and a Drummer) gives armour; the square is a fortress against cavalry. Kill the officer and the formation breaks.", "Головна будівля: селяни, гетьман, покращення господарства, +10 населення. Втратиш усі Ратуші — програєш.": "Main building: peasants, hetman, economy upgrades, +10 population. Lose all Town Halls and you lose.", "Для шикування потрібні Сотник і Барабанщик (наймаються в Казармі) — виділи їх разом із піхотою": "Forming up needs an Officer and a Drummer (trained in the Barracks) — select them together with infantry", "Офіцер. Разом з Барабанщиком потрібен для шикування полку. Загине сотник — стрій розсиплеться!": "Officer. Needed together with a Drummer to form a regiment. If the officer dies, the formation breaks!", "Швидка кіннота. Нищить стрільців (×1.5), але боїться пік. Чудово захоплює селян і будівлі.": "Fast cavalry. Crushes shooters (×1.5) but fears pikes. Great at capturing peasants and buildings.", "Порада: подвійний тап по селянину — виділити всіх, потім тап по лісу — рубати дерево": "Tip: double-tap a peasant to select them all, then tap a forest to chop wood", "підведи воїнів, коли поруч немає ворожих солдатів. Захопиш ворожу Ратушу — перемога!": "bring soldiers close when no enemy troops are nearby. Capture the enemy Town Hall — victory!", "Наймає пікінерів, сіромах, сердюків, а також сотників і барабанщиків для шикування.": "Trains pikemen, light shooters and musketeers, plus officers and drummers for formations.", "Лише один! Воїни поруч з ним (220) б'ють на 20% сильніше й мають +1 броню.": "Only one! Soldiers near him (220) hit 20% harder and get +1 armour.", "Розбудуй Січ, вишикуй полки й зруйнуй або захопи ворожу Ратушу за Дніпром!": "Build up your Sich, form your regiments and destroy or capture the enemy Town Hall across the Dnipro!", "Шахту будують лише на вільному родовищі: камінь, золото, залізо чи вугілля": "A mine can only be built on a free deposit: stone, gold, iron or coal", "по землі — іти, по ворогу — атакувати, по лісу / полю / шахті — працювати.": "the ground to move, an enemy to attack, a forest / field / mine to work.", "Б'є марш. Разом із Сотником потрібен для шикування полку. Сам не б'ється.": "Beats the march. Needed together with an Officer to form a regiment. Does not fight.", "Мушкетер. Потужний постріл, довга перезарядка. Впритул б'ється багнетом.": "Musketeer. Powerful shot, long reload. Fights with a bayonet up close.", "Немає вугілля (пороху)! Стрільці йдуть у багнети — збудуй вугільну шахту": "No coal (gunpowder)! Shooters go in with bayonets — build a coal mine", "без полів почнеться голод. На полі працюють до 6 селян, урожай носять до": "without fields there will be famine. Up to 6 peasants work a field and carry the harvest to the", "Відправ селян у шахту: ПКМ по ній. Або постав сюди точку збору Ратуші.": "Send peasants into the mine: right-click it. Or set the Town Hall rally point here.", "Вітряк. Сюди селяни зносять урожай з полів. Став поля навколо млина.": "Windmill. Peasants bring the harvest here. Place fields around the mill.", "Немає інтернету — мережева гра недоступна, але можна грати з ботами.": "No internet — online play is unavailable, but you can play with bots.", "Відкритих кімнат не знайдено. Створи свою — і друг побачить її тут.": "No open rooms found. Create your own and your friend will see it here.", "Яничари сильніші (+20% здоров'я, +15% атаки), селяни дешевші на 20%": "Janissaries are stronger (+20% health, +15% attack), peasants 20% cheaper", "Міцна піхота з довгою пікою. Дуже сильний проти кінноти (×2.2).": "Sturdy infantry with a long pike. Very strong against cavalry (×2.2).", "Пікінери б'ють кінноту, кіннота — стрільців, стрільці — піхоту.": "Pikemen beat cavalry, cavalry beats shooters, shooters beat infantry.", "Порожній квадрат — фортеця проти кінноти. +3 броня, повільне.": "Hollow square — a fortress against cavalry. +3 armour, slow.", "Порада: виділи селян рамкою і ПКМ по лісу, щоб рубати дерево": "Tip: box-select peasants and right-click a forest to chop wood", "Усі кімнати зайняті — спробуй пізніше. Можна грати з ботами.": "All rooms are busy — try later. You can play with bots.", "у меню «Мультиплеєр» створи кімнату або приєднайся за кодом.": "in the «Multiplayer» menu create a room or join one from the list.", "черга наказів (маршрут через точки, потім будувати, рубати…)": "order queue (route through points, then build, chop…)", "Каролінери перезаряджаються на 22% швидше, пікінери швидші": "Caroleans reload 22% faster, pikemen are faster", "Кімнату відкрито! Друзі побачать її у списку «Знайти гру» (може зайняти кілька секунд).": "Room is open! Friends will see it in the «Find game» list.", "і зруйнуй або захопи ворожу Ратушу за Дніпром! Ти граєш за": "and destroy or capture the enemy Town Hall across the Dnipro! You play as", "ГОЛОД! Військо гине без їжі — будуй поля й відправ селян!": "FAMINE! The army is dying without food — build fields and send peasants!", "Ворог захопив або зруйнував твою Ратушу. Спробуй ще раз!": "The enemy captured or destroyed your Town Hall. Try again!", "Крилаті гусари: +30% здоров'я і +25% атаки, але дорожчі": "Winged hussars: +30% health and +25% attack, but more expensive", "Сіромахи дешевші на 20%, козацька кіннота швидша на 10%": "Light shooters 20% cheaper, Cossack cavalry 10% faster", "Легкий козак-стрілець: дешевий і швидкий, але слабкий.": "Light Cossack shooter: cheap and fast, but weak.", "Сюди селяни здають деревину й камінь. Став біля лісу.": "Peasants deliver wood and stone here. Place it near a forest.", "накази в чергу і будівництво кількох будівель підряд.": "queue orders and build several buildings in a row.", "при будівництві — кілька будівель, будуються по черзі": "when building — several buildings, built in order", "Виділити всіх вільних селян (клавіша . — по одному)": "Select all idle peasants (key . — one by one)", "Мережева гра тут недоступна — можна грати з ботами.": "Online play is not available here — you can play with bots.", "Шахта заповнена — розшир її, щоб додати робітників": "The mine is full — expand it to add workers", "Виділи загін рамкою (ЛКМ) і віддавай накази ПКМ.": "Box-select a squad (LMB) and give orders with RMB.", "Ворожа Ратуша — на північному сході, за Дніпром.": "The enemy Town Hall is to the north-east, across the Dnipro.", "Немає інтернету або доступ до мережі заблоковано": "No internet, or network access is blocked", "Потрібно щонайменше 2 учасники (гравці або боти)": "At least 2 participants are needed (players or bots)", "Для шикування потрібно щонайменше 4 піхотинці": "Forming up needs at least 4 infantrymen", "Ворожої Ратуші більше немає. Слава козацтву!": "The enemy Town Hall is gone. Glory to the Cossacks!", "Спочатку збудуй на родовищі Шахту (клавіша": "First build a Mine on the deposit (key", "Триває перемир'я — атакувати поки не можна": "Ceasefire in effect — you can't attack yet", "Підключено! Чекаємо, поки хост почне гру…": "Connected! Waiting for the host to start…", "Стрільці попереду, піки позаду. +1 броня.": "Shooters in front, pikes behind. +1 armour.", "Іти до точки й бити всіх ворогів дорогою": "Go to a point and fight every enemy on the way", "на родовищах; селяни працюють усередині.": "on deposits; peasants work inside.", "піхотинці (пікінери, сердюки, сіромахи)": "infantrymen (pikemen, musketeers, light shooters)", "Можна грати з ботами через «Створити».": "You can play with bots via «Create».", "Потрібно більше хат! (ліміт населення)": "More houses needed! (population limit)", "Мала Січ — стратегія в реальному часі": "Little Sich — a real-time strategy", "відключився — його військом керує бот": "disconnected — a bot now commands his army", "по своєму воїну чи будівлі — виділити": "your soldier or building — select", "Гетьмана не можна наймати безкінечно": "The Hetman can't be trained endlessly", "браузер не дозволяє пряме з'єднання)": "the browser blocks direct connections)", "край екрана, середня кнопка — камера": "screen edge, middle button — camera", "Обмін ресурсів на золото й навпаки.": "Trades resources for gold and back.", "Поруч гетьман: +20% атаки, +1 броня": "Hetman nearby: +20% attack, +1 armour", "Потрібно щонайменше 2 різні команди": "At least 2 different teams are needed", "Усі вороги розбиті. Слава козацтву!": "All enemies are defeated. Glory to the Cossacks!", "довгий тап по кнопці — безкінечно ∞": "long tap on the button — endless ∞", "Мережева гра почалася! Ти граєш за": "Online game started! You play as", "порох). Без нього — лише багнети.": "gunpowder). Without it — bayonets only.", "Атака-рух: клацни точку на карті": "Attack-move: click a point on the map", "Камінь, золото, залізо й вугілля": "Stone, gold, iron and coal", "Повідомлення союзникам і ворогам": "Message to allies and enemies", "Сотника вбито — полк розсипався!": "The officer is dead — the regiment broke up!", "Хост відключився — гру завершено": "The host disconnected — game over", "довгий тап — безкінечний найм ∞.": "long tap — endless training ∞.", "Покращення зброї та обладунків.": "Weapon and armour upgrades.", "Хост вигнав тебе з цієї кімнати": "The host kicked you from this room", "Черга (клац — скасувати одного)": "Queue (click to cancel one)", "Швидкий марш. Без бонусу броні.": "Fast march. No armour bonus.", "рамка для виділення (або кнопка": "selection box (or the button", "Ворог захопив нашого селянина!": "The enemy captured our peasant!", "Гра в цій кімнаті вже почалася": "The game in this room has already started", "Кожен постріл стрільців спалює": "Every shooter's shot burns", "Населення / ліміт (будуй хати)": "Population / limit (build houses)", "Шахта вже найбільша (15 місць)": "The mine is already at maximum (15 places)", "Швидкість гри змінює лише хост": "Only the host can change game speed", "селян і будівлі можна захопити": "peasants and buildings can be captured", "скасувати або зняти виділення.": "cancel or clear the selection.", "шикування: лінія, каре, колона": "formations: line, square, column", "У кімнаті немає вільних місць": "There are no free places in the room", "втратив Ратушу і вибув з гри!": "lost the Town Hall and is out of the game!", "рух / атака / збір / будувати": "move / attack / gather / build", "Безкінечне наймання вимкнено": "Endless training off", "Виділи селянина й збудуй тут": "Select a peasant and build here", "Захоплено (селян і будівель)": "Captured (peasants and buildings)", "Захоплено ворожого селянина!": "Captured an enemy peasant!", "Зв'язок із сервером втрачено": "Connection to the server lost", "ПКМ по кнопці — безкінечно ∞": "RMB on the button — endless ∞", "Відкриваю кімнату в мережі…": "Opening a room online…", "Гетьман може бути лише один": "There can be only one Hetman", "Мережева гра тут недоступна": "Online play is not available here", "місць для робітників (зараз": "places for workers (now", "усіх такого типу на екрані.": "all of that type on screen.", "Вже досліджено або в черзі": "Already researched or queued", "Ворог захопив нашу будівлю": "The enemy captured our building", "Гетьман прибув до війська!": "The Hetman has joined the army!", "Зв'язок із хостом втрачено": "Connection to the host lost", "Можна грати лише з ботами.": "You can only play with bots.", "ПКМ по карті — точка збору": "RMB on the map — rally point", "Тап по карті — точка збору": "Tap the map — rally point", "Хост вигнав тебе з кімнати": "The host kicked you from the room", "атаки сердюкам і сіромахам": "attack for musketeers and light shooters", "Ворожу будівлю зруйновано": "Enemy building destroyed", "атаки кінноті та гетьману": "attack for cavalry and the Hetman", "немає місця — будуй хати)": "no room — build houses)", "Ворожого гетьмана вбито!": "The enemy Hetman is slain!", "Підключаюся до кімнати №": "Connecting to room #", "вирушила в похід на Січ!": "is marching on the Sich!", "горизонтально, щоб грати": "to landscape to play", "Не вдалося підключитися": "Could not connect", "Шукаю відкриті кімнати…": "Looking for open rooms…", "виділити; рамка — загін": "select; box — squad", "Мережева гра почалася!": "Online game started!", "Наймає кінних козаків.": "Trains Cossack cavalry.", "Нашого гетьмана вбито!": "Our Hetman is slain!", "Несе ресурси до комори": "Carrying resources to storage", "надихає військо поруч.": "inspires nearby troops.", "селян вийдуть із шахти": "peasants will leave the mine", "хв — готуйся до війни!": "min — prepare for war!", "Вільно (чекає гравця)": "Open (waiting for a player)", "Затисни палець і веди": "Hold your finger and drag", "Кімната вже закрилася": "The room has already closed", "Розбудуй свою столицю": "Build up your capital", "Скасувати будівництво": "Cancel construction", "Тут не можна будувати": "You can't build here", "Тут уже стоїть шахта.": "There is already a mine here.", "до видобутку в шахтах": "to mining output", "збільшити / зменшити.": "zoom in / out.", "З виділеним військом": "With troops selected", "Невичерпне родовище.": "Inexhaustible deposit.", "Шведське королівство": "Kingdom of Sweden", "виділити все військо": "select the whole army", "до ліміту населення.": "to the population limit.", "Безкінечне наймання": "Endless training", "З'єднання розірвано": "Connection lost", "Ресурси повернуться": "Resources will be refunded", "Сотник + Барабанщик": "Officer + Drummer", "Вивести робітників": "Take workers out", "ЛКМ поставити, ПКМ": "LMB to place, RMB", "Місць більше немає": "No more places", "Отримаєш 40 золота": "You get 40 gold", "ПКМ — безкінечно ∞": "RMB — endless ∞", "Розформувати стрій": "Break formation", "вигнаний з кімнати": "was kicked from the room", "видобувають лише в": "are mined only in", "видобутку в шахтах": "mining output", "всі такі на екрані": "all of that type on screen", "Воїни набираються": "Soldiers gain", "Вугільне родовище": "Coal deposit", "Захоплено будівлю": "Captured building", "Кожен сам за себе": "Free for all", "Мережа недоступна": "Network unavailable", "Один робітник дає": "One worker gives", "Османська імперія": "Ottoman Empire", "Ресурси на старті": "Starting resources", "Удвох проти ботів": "Two vs bots", "броня всім воїнам": "armour for all soldiers", "запам'ятати загін": "remember a squad", "і б'ють сильніше.": "and hit harder.", "Втрачено будівлю": "Building lost", "Гетьман коронний": "Crown Hetman", "Залізне родовище": "Iron deposit", "Кам'яне родовище": "Stone deposit", "Козаки: Мала Січ": "Cossacks: Little Sich", "Купити 100 за 80": "Buy 100 for 80", "Провести пальцем": "Swipe", "Розширення шахти": "Mine expansion", "Створити кімнату": "Create a room", "Хост відключився": "The host disconnected", "клік — атака-рух": "click — attack-move", "Знищено ворогів": "Enemies killed", "Кімнату відкрито! Друзі побачать її у списку «Знайти гру» (може зайняти кілька секунд).": "Room is open! Friends will see it in the «Find game» list (may take a few seconds).", "Не вдалося з'єднатися з хостом — спробуй ще раз або іншу мережу": "Could not reach the host — try again or another network", "Кімната": "Room", "Мінікарта": "Minimap", "клік по ній з виділеним військом — воно йде туди.": "click it with troops selected — they go there.", "Повітряна куля": "Balloon", "Без кулі": "No balloon", "З кулею — вся карта видна": "Balloon — whole map visible", "з кулею": "balloon", "без кулі": "no balloon", "Монголія": "Mongolia", "Монгольське ханство": "Mongol Khanate", "Списник": "Spearman", "Мерген": "Mergen", "Лучник": "Archer", "Нукер": "Nöker", "Хан": "Khan", "Нойон": "Noyan", "Нукери (кіннота) швидші на 20%, дешевші на 15% і міцніші на 10%": "Nökers (cavalry) are 20% faster, 15% cheaper and 10% tougher", "Розвиток": "Development", "сила": "strength", "Золоте родовище": "Gold deposit", "На кнопці найму": "On a training button", "Наказів у черзі": "Orders queued", "Розширити шахту": "Expand mine", "Шахту розширено": "Mine expanded", "Я проти 3 ботів": "Me vs 3 bots", "атаки пікінерам": "attack for pikemen", "атаки стрільцям": "attack for shooters", "вільний селянин": "idle peasant", "до рубання лісу": "to woodcutting", "кілька по черзі": "several in a row", "Втрачено своїх": "Own losses", "Військо з'їдає": "The army eats", "Дамаські шаблі": "Damascus sabres", "Добуває залізо": "Mining iron", "Добуває золото": "Mining gold", "Крилатий гусар": "Winged hussar", "Працює в шахті": "Working in a mine", "Сталеві сокири": "Steel axes", "Як у «Козаках»": "As in «Cossacks»", "будь-якої миті": "any moment now", "двома пальцями": "with two fingers", "міняє ресурси.": "trades resources.", "подвійний клік": "double click", "покращує зброю": "upgrades weapons", "їжі за хвилину": "food per minute", "Дивитися далі": "Keep watching", "Залізний плуг": "Iron plough", "Захоплюється!": "Being captured!", "Нас атакують!": "We're under attack!", "Працює в полі": "Working in a field", "Річ Посполита": "Polish–Lithuanian Commonwealth", "Чекає наказів": "Awaiting orders", "Черга наказів": "Order queue", "Швидкість гри": "Game speed", "атаки кінноті": "attack for cavalry", "подвійний тап": "double tap", "щоб надіслати": "to send", "Бій з ботами": "Battle with bots", "Бій почався!": "The battle has begun!", "Вийти в меню": "Exit to menu", "Ворожа армія": "An enemy army", "Військо їсть": "The army eats", "За 80 золота": "For 80 gold", "Керування на": "Controls on", "Кращий порох": "Better gunpowder", "Кінний козак": "Mounted Cossack", "Ламає камінь": "Quarrying stone", "Перемир'я на": "Ceasefire for", "Перемир'я ще": "Ceasefire for another", "Повний екран": "Full screen", "Розбудуй Січ": "Build up the Sich", "Хвиля ворога": "Enemy wave", "до виділених": "to the selected", "до збору їжі": "to food gathering", "з увімкненою": "with", "розформувати": "break formation", "рухати карту": "to move the map", "Беззахисних": "Defenceless", "Будівництво": "Construction", "Гетьманщина": "Cossack Hetmanate", "Гострі піки": "Sharp pikes", "Грати знову": "Play again", "Добрі кирки": "Good pickaxes", "ЛКМ +5, ПКМ": "LMB +5, RMB", "Мультиплеєр": "Multiplayer", "Не вистачає": "Not enough", "Помаранчеві": "Orange", "Продати 100": "Sell 100", "Усе військо": "Whole army", "за хвилину.": "per minute.", "немає місць": "no places", "покращення)": "upgrade)", "Барабанщик": "Drummer", "Безкінечно": "Endless", "Відключено": "Disconnected", "Досліджено": "Researched", "Досліджень": "Research done", "Знайти гру": "Find game", "Купити 100": "Buy 100", "Почати гру": "Start game", "Робітників": "Workers", "Складність": "Difficulty", "довгий тап": "long tap", "приєднався": "joined", "Атака-рух": "Attack-move", "Будується": "Under construction", "Видобуток": "Output", "Випадкова": "Random", "Досліджує": "Researching", "Збудовано": "Built", "Каролінер": "Carolean", "Керування": "Controls", "Кімната №": "Room #", "Нормально": "Normal", "Обладунки": "Armour", "ПЕРЕМОГА!": "VICTORY!", "Перемир'я": "Ceasefire", "Рубає ліс": "Chopping wood", "Рухається": "Moving", "Скасувати": "Cancel", "Твоє ім'я": "Your name", "Туреччина": "Turkey", "Шикування": "Formations", "дальність": "range", "нормально": "normal", "скасувати": "cancel", "Звичайно": "Normal", "Здоров'я": "Health", "Мушкетер": "Musketeer", "Міцність": "Durability", "Наймання": "Training", "Потрібні": "Requires", "Працюють": "Working", "Ротмістр": "Rotmistrz", "Союзники": "Allies", "Створити": "Create", "Сіромаха": "Siromakha", "веде бій": "in combat", "звичайно": "normal", "марширує": "marching", "перемог)": "victories)", "союзник)": "ally)", "Будівлі": "Buildings", "Вигнати": "Kick", "Вугілля": "Coal", "Військо": "Army", "Гетьман": "Hetman", "Гравець": "Player", "Гравців": "Players", "Закрити": "Close", "Закрито": "Closed", "Казарма": "Barracks", "Капітан": "Captain", "Команда": "Team", "Кімната": "Room", "Найнято": "Trained", "Оновити": "Refresh", "ПОРАЗКА": "DEFEAT", "Поверни": "Turn", "Пікінер": "Pikeman", "Ресурси": "Resources", "Селянин": "Peasant", "Союзник": "Ally", "Стрілки": "Arrows", "У строю": "In formation", "Україна": "Ukraine", "Фузилер": "Fusilier", "Час гри": "Game time", "Червоні": "Red", "вибрати": "select", "вугілля": "coal", "військо": "army", "гра йде": "in progress", "досвіду": "experience", "масштаб": "zoom", "наймати": "train", "Багато": "Rich", "Вільно": "Open", "Гайдук": "Hajduk", "Дальн.": "Range", "Дерево": "Wood", "Залізо": "Iron", "Зелені": "Green", "Золото": "Gold", "КОЗАКИ": "COSSACKS", "Камінь": "Stone", "Кнопка": "Button", "Колона": "Column", "Король": "King", "Країна": "Nation", "ЛКМ +1": "LMB +1", "ЛКМ +5": "LMB +5", "Мехтер": "Mehter", "Наймає": "Training", "Польща": "Poland", "Пробіл": "Space", "Ратуша": "Town Hall", "Рейтар": "Reiter", "Сердюк": "Serdiuk", "Сотник": "Sotnyk", "Стайня": "Stable", "Увійти": "Join", "Швеція": "Sweden", "Яничар": "Janissary", "багато": "rich", "броні)": "armour)", "колесо": "wheel", "команд": "teams", "шахтах": "mines", "їжі/хв": "food/min", "Атака": "Attack", "Броня": "Armour", "Будує": "Building", "В бою": "In combat", "Важко": "Hard", "Вийти": "Leave", "Ворог": "Enemy", "Загін": "Squad", "Козак": "Cossack", "Кузня": "Smithy", "Легко": "Easy", "Лінія": "Line", "Млина": "Mill", "Назад": "Back", "Немає": "None", "ПАУЗА": "PAUSE", "Пауза": "Pause", "Рамка": "Box", "Режим": "Mode", "Ринок": "Market", "Сипаг": "Sipahi", "Склад": "Storehouse", "Строй": "Formation", "Стрій": "Formation", "Шахта": "Mine", "Шахту": "Mine", "атака": "attack", "броня": "armour", "важко": "hard", "ворог": "enemy", "за хв": "per min", "зняти": "clear", "легко": "easy", "марш)": "march)", "місць": "places", "місця": "places", "немає": "none", "пауза": "pause", "рамка": "box", "селян": "peasants", "черга": "queue", "через": "in", "Азап": "Azap", "Боти": "Bots", "Звук": "Sound", "Каре": "Square", "Млин": "Mill", "Паша": "Pasha", "Поле": "Field", "Ранг": "Rank", "Сині": "Blue", "Стоп": "Stop", "Хата": "House", "Хост": "Host", "бій)": "combat)", "звук": "sound", "стоп": "stop", "хост": "host", "чат.": "chat.", "їсть": "eats", "Їжа": "Food", "Ага": "Agha", "Бот": "Bot", "ЛКМ": "LMB", "Мир": "Peace", "ПКМ": "RMB", "Тап": "Tap", "бот": "bot", "тап": "tap", "чат": "chat", "Ти": "You", "хв": "min", "с": "s", "і": "and", "Розвиток гравців": "Players' development", "Показник": "Metric", "Сила": "Strength", "Населення": "Population", "Селяни": "Peasants", "Знищено": "Killed", "Втрати": "Losses", "Покращення": "Upgrades", "Статистика": "Statistics", "вибув": "eliminated", "Розвиток гравців (Tab)": "Players' development (Tab)", "Мова": "Language"};
+const TRD={"1 на 1": "1 vs 1", "2 на 2": "2 vs 2", "Будується лише на родовищі золота, заліза чи вугілля. Селяни працюють усередині (5 місць, розширюється до 15). Родовища невичерпні.": "Built only on a gold, iron or coal deposit. Peasants work inside (5 places, expandable to 15). Deposits never run out.", "Збирає ресурси й будує. ПКМ по лісу, полю, копальні чи каменоломні — працювати. Беззахисного селянина ворог може захопити!": "Gathers resources and builds. Right-click a forest, field or mine to work. An unprotected peasant can be captured by the enemy!", "Ти — хост: обираєш режим, країни, команди й ботів. Твоя кімната з'явиться у списку в друзів. Можна грати й лише з ботами.": "You are the host: choose the mode, nations, teams and bots. Your room will appear in your friends' list. You can also play with bots only.", "Нескінченне джерело їжі. На полі працюють до 6 селян. Урожай носять до Млина або Ратуші. Військо постійно їсть!": "Endless source of food. Up to 6 peasants work a field and carry the harvest to the Mill or Town Hall. The army eats all the time!", "потрібні Сотник і Барабанщик) дає броню; каре — фортеця проти кінноти. Вб'ють сотника — стрій розсиплеться.": "needs an Officer and a Drummer) gives armour; the square is a fortress against cavalry. Kill the officer and the formation breaks.", "Головна будівля: селяни, гетьман, покращення господарства, +10 населення. Втратиш усі Ратуші — програєш.": "Main building: peasants, hetman, economy upgrades, +10 population. Lose all Town Halls and you lose.", "Для шикування потрібні Сотник і Барабанщик (наймаються в Казармі) — виділи їх разом із піхотою": "Forming up needs an Officer and a Drummer (trained in the Barracks) — select them together with infantry", "Офіцер. Разом з Барабанщиком потрібен для шикування полку. Загине сотник — стрій розсиплеться!": "Officer. Needed together with a Drummer to form a regiment. If the officer dies, the formation breaks!", "Швидка кіннота. Нищить стрільців (×1.5), але боїться пік. Чудово захоплює селян і будівлі.": "Fast cavalry. Crushes shooters (×1.5) but fears pikes. Great at capturing peasants and buildings.", "Порада: подвійний тап по селянину — виділити всіх, потім тап по лісу — рубати дерево": "Tip: double-tap a peasant to select them all, then tap a forest to chop wood", "підведи воїнів, коли поруч немає ворожих солдатів. Захопиш ворожу Ратушу — перемога!": "bring soldiers close when no enemy troops are nearby. Capture the enemy Town Hall — victory!", "Наймає пікінерів, сіромах, сердюків, а також сотників і барабанщиків для шикування.": "Trains pikemen, light shooters and musketeers, plus officers and drummers for formations.", "Лише один! Воїни поруч з ним (220) б'ють на 20% сильніше й мають +1 броню.": "Only one! Soldiers near him (220) hit 20% harder and get +1 armour.", "Розбудуй Січ, вишикуй полки й зруйнуй або захопи ворожу Ратушу за пагорбами!": "Build up your Sich, form your regiments and destroy or capture the enemy Town Hall beyond the hills!", "Шахту будують лише на вільному родовищі: камінь, золото, залізо чи вугілля": "A mine can only be built on a free deposit: stone, gold, iron or coal", "по землі — іти, по ворогу — атакувати, по лісу / полю / шахті — працювати.": "the ground to move, an enemy to attack, a forest / field / mine to work.", "Б'є марш. Разом із Сотником потрібен для шикування полку. Сам не б'ється.": "Beats the march. Needed together with an Officer to form a regiment. Does not fight.", "Мушкетер. Потужний постріл, довга перезарядка. Впритул б'ється багнетом.": "Musketeer. Powerful shot, long reload. Fights with a bayonet up close.", "Немає вугілля (пороху)! Стрільці йдуть у багнети — збудуй вугільну шахту": "No coal (gunpowder)! Shooters go in with bayonets — build a coal mine", "без полів почнеться голод. На полі працюють до 6 селян, урожай носять до": "without fields there will be famine. Up to 6 peasants work a field and carry the harvest to the", "Відправ селян у шахту: ПКМ по ній. Або постав сюди точку збору Ратуші.": "Send peasants into the mine: right-click it. Or set the Town Hall rally point here.", "Вітряк. Сюди селяни зносять урожай з полів. Став поля навколо млина.": "Windmill. Peasants bring the harvest here. Place fields around the mill.", "Немає інтернету — мережева гра недоступна, але можна грати з ботами.": "No internet — online play is unavailable, but you can play with bots.", "Відкритих кімнат не знайдено. Створи свою — і друг побачить її тут.": "No open rooms found. Create your own and your friend will see it here.", "Яничари сильніші (+20% здоров'я, +15% атаки), селяни дешевші на 20%": "Janissaries are stronger (+20% health, +15% attack), peasants 20% cheaper", "Міцна піхота з довгою пікою. Дуже сильний проти кінноти (×2.2).": "Sturdy infantry with a long pike. Very strong against cavalry (×2.2).", "Пікінери б'ють кінноту, кіннота — стрільців, стрільці — піхоту.": "Pikemen beat cavalry, cavalry beats shooters, shooters beat infantry.", "Порожній квадрат — фортеця проти кінноти. +3 броня, повільне.": "Hollow square — a fortress against cavalry. +3 armour, slow.", "Порада: виділи селян рамкою і ПКМ по лісу, щоб рубати дерево": "Tip: box-select peasants and right-click a forest to chop wood", "Усі кімнати зайняті — спробуй пізніше. Можна грати з ботами.": "All rooms are busy — try later. You can play with bots.", "у меню «Мультиплеєр» створи кімнату або приєднайся за кодом.": "in the «Multiplayer» menu create a room or join one from the list.", "черга наказів (маршрут через точки, потім будувати, рубати…)": "order queue (route through points, then build, chop…)", "Каролінери перезаряджаються на 22% швидше, пікінери швидші": "Caroleans reload 22% faster, pikemen are faster", "Кімнату відкрито! Друзі побачать її у списку «Знайти гру» (може зайняти кілька секунд).": "Room is open! Friends will see it in the «Find game» list.", "і зруйнуй або захопи ворожу Ратушу за пагорбами! Ти граєш за": "and destroy or capture the enemy Town Hall beyond the hills! You play as", "ГОЛОД! Військо гине без їжі — будуй поля й відправ селян!": "FAMINE! The army is dying without food — build fields and send peasants!", "Ворог захопив або зруйнував твою Ратушу. Спробуй ще раз!": "The enemy captured or destroyed your Town Hall. Try again!", "Крилаті гусари: +30% здоров'я і +25% атаки, але дорожчі": "Winged hussars: +30% health and +25% attack, but more expensive", "Сіромахи дешевші на 20%, козацька кіннота швидша на 10%": "Light shooters 20% cheaper, Cossack cavalry 10% faster", "Легкий козак-стрілець: дешевий і швидкий, але слабкий.": "Light Cossack shooter: cheap and fast, but weak.", "Сюди селяни здають деревину й камінь. Став біля лісу.": "Peasants deliver wood and stone here. Place it near a forest.", "накази в чергу і будівництво кількох будівель підряд.": "queue orders and build several buildings in a row.", "при будівництві — кілька будівель, будуються по черзі": "when building — several buildings, built in order", "Виділити всіх вільних селян (клавіша . — по одному)": "Select all idle peasants (key . — one by one)", "Мережева гра тут недоступна — можна грати з ботами.": "Online play is not available here — you can play with bots.", "Шахта заповнена — розшир її, щоб додати робітників": "The mine is full — expand it to add workers", "Виділи загін рамкою (ЛКМ) і віддавай накази ПКМ.": "Box-select a squad (LMB) and give orders with RMB.", "Ворожа Ратуша — на північному сході, за пагорбами.": "The enemy Town Hall is to the north-east, beyond the hills.", "Немає інтернету або доступ до мережі заблоковано": "No internet, or network access is blocked", "Потрібно щонайменше 2 учасники (гравці або боти)": "At least 2 participants are needed (players or bots)", "Для шикування потрібно щонайменше 4 піхотинці": "Forming up needs at least 4 infantrymen", "Ворожої Ратуші більше немає. Слава козацтву!": "The enemy Town Hall is gone. Glory to the Cossacks!", "Спочатку збудуй на родовищі Шахту (клавіша": "First build a Mine on the deposit (key", "Триває перемир'я — атакувати поки не можна": "Ceasefire in effect — you can't attack yet", "Підключено! Чекаємо, поки хост почне гру…": "Connected! Waiting for the host to start…", "Стрільці попереду, піки позаду. +1 броня.": "Shooters in front, pikes behind. +1 armour.", "Іти до точки й бити всіх ворогів дорогою": "Go to a point and fight every enemy on the way", "на родовищах; селяни працюють усередині.": "on deposits; peasants work inside.", "піхотинці (пікінери, сердюки, сіромахи)": "infantrymen (pikemen, musketeers, light shooters)", "Можна грати з ботами через «Створити».": "You can play with bots via «Create».", "Потрібно більше хат! (ліміт населення)": "More houses needed! (population limit)", "Мала Січ — стратегія в реальному часі": "Little Sich — a real-time strategy", "відключився — його військом керує бот": "disconnected — a bot now commands his army", "по своєму воїну чи будівлі — виділити": "your soldier or building — select", "Гетьмана не можна наймати безкінечно": "The Hetman can't be trained endlessly", "браузер не дозволяє пряме з'єднання)": "the browser blocks direct connections)", "край екрана, середня кнопка — камера": "screen edge, middle button — camera", "Обмін ресурсів на золото й навпаки.": "Trades resources for gold and back.", "Поруч гетьман: +20% атаки, +1 броня": "Hetman nearby: +20% attack, +1 armour", "Потрібно щонайменше 2 різні команди": "At least 2 different teams are needed", "Усі вороги розбиті. Слава козацтву!": "All enemies are defeated. Glory to the Cossacks!", "довгий тап по кнопці — безкінечно ∞": "long tap on the button — endless ∞", "Мережева гра почалася! Ти граєш за": "Online game started! You play as", "порох). Без нього — лише багнети.": "gunpowder). Without it — bayonets only.", "Атака-рух: клацни точку на карті": "Attack-move: click a point on the map", "Камінь, золото, залізо й вугілля": "Stone, gold, iron and coal", "Повідомлення союзникам і ворогам": "Message to allies and enemies", "Сотника вбито — полк розсипався!": "The officer is dead — the regiment broke up!", "Хост відключився — гру завершено": "The host disconnected — game over", "довгий тап — безкінечний найм ∞.": "long tap — endless training ∞.", "Покращення зброї та обладунків.": "Weapon and armour upgrades.", "Хост вигнав тебе з цієї кімнати": "The host kicked you from this room", "Черга (клац — скасувати одного)": "Queue (click to cancel one)", "Швидкий марш. Без бонусу броні.": "Fast march. No armour bonus.", "рамка для виділення (або кнопка": "selection box (or the button", "Ворог захопив нашого селянина!": "The enemy captured our peasant!", "Гра в цій кімнаті вже почалася": "The game in this room has already started", "Кожен постріл стрільців спалює": "Every shooter's shot burns", "Населення / ліміт (будуй хати)": "Population / limit (build houses)", "Шахта вже найбільша (15 місць)": "The mine is already at maximum (15 places)", "Швидкість гри змінює лише хост": "Only the host can change game speed", "селян і будівлі можна захопити": "peasants and buildings can be captured", "скасувати або зняти виділення.": "cancel or clear the selection.", "шикування: лінія, каре, колона": "formations: line, square, column", "У кімнаті немає вільних місць": "There are no free places in the room", "втратив Ратушу і вибув з гри!": "lost the Town Hall and is out of the game!", "рух / атака / збір / будувати": "move / attack / gather / build", "Безкінечне наймання вимкнено": "Endless training off", "Виділи селянина й збудуй тут": "Select a peasant and build here", "Захоплено (селян і будівель)": "Captured (peasants and buildings)", "Захоплено ворожого селянина!": "Captured an enemy peasant!", "Зв'язок із сервером втрачено": "Connection to the server lost", "ПКМ по кнопці — безкінечно ∞": "RMB on the button — endless ∞", "Відкриваю кімнату в мережі…": "Opening a room online…", "Гетьман може бути лише один": "There can be only one Hetman", "Мережева гра тут недоступна": "Online play is not available here", "місць для робітників (зараз": "places for workers (now", "усіх такого типу на екрані.": "all of that type on screen.", "Вже досліджено або в черзі": "Already researched or queued", "Ворог захопив нашу будівлю": "The enemy captured our building", "Гетьман прибув до війська!": "The Hetman has joined the army!", "Зв'язок із хостом втрачено": "Connection to the host lost", "Можна грати лише з ботами.": "You can only play with bots.", "ПКМ по карті — точка збору": "RMB on the map — rally point", "Тап по карті — точка збору": "Tap the map — rally point", "Хост вигнав тебе з кімнати": "The host kicked you from the room", "атаки сердюкам і сіромахам": "attack for musketeers and light shooters", "Ворожу будівлю зруйновано": "Enemy building destroyed", "атаки кінноті та гетьману": "attack for cavalry and the Hetman", "немає місця — будуй хати)": "no room — build houses)", "Ворожого гетьмана вбито!": "The enemy Hetman is slain!", "Підключаюся до кімнати №": "Connecting to room #", "вирушила в похід на Січ!": "is marching on the Sich!", "горизонтально, щоб грати": "to landscape to play", "Не вдалося підключитися": "Could not connect", "Шукаю відкриті кімнати…": "Looking for open rooms…", "виділити; рамка — загін": "select; box — squad", "Мережева гра почалася!": "Online game started!", "Наймає кінних козаків.": "Trains Cossack cavalry.", "Нашого гетьмана вбито!": "Our Hetman is slain!", "Несе ресурси до комори": "Carrying resources to storage", "надихає військо поруч.": "inspires nearby troops.", "селян вийдуть із шахти": "peasants will leave the mine", "хв — готуйся до війни!": "min — prepare for war!", "Вільно (чекає гравця)": "Open (waiting for a player)", "Затисни палець і веди": "Hold your finger and drag", "Кімната вже закрилася": "The room has already closed", "Розбудуй свою столицю": "Build up your capital", "Скасувати будівництво": "Cancel construction", "Тут не можна будувати": "You can't build here", "Тут уже стоїть шахта.": "There is already a mine here.", "до видобутку в шахтах": "to mining output", "збільшити / зменшити.": "zoom in / out.", "З виділеним військом": "With troops selected", "Невичерпне родовище.": "Inexhaustible deposit.", "Шведське королівство": "Kingdom of Sweden", "виділити все військо": "select the whole army", "до ліміту населення.": "to the population limit.", "Безкінечне наймання": "Endless training", "З'єднання розірвано": "Connection lost", "Ресурси повернуться": "Resources will be refunded", "Сотник + Барабанщик": "Officer + Drummer", "Вивести робітників": "Take workers out", "ЛКМ поставити, ПКМ": "LMB to place, RMB", "Місць більше немає": "No more places", "Отримаєш 40 золота": "You get 40 gold", "ПКМ — безкінечно ∞": "RMB — endless ∞", "Розформувати стрій": "Break formation", "вигнаний з кімнати": "was kicked from the room", "видобувають лише в": "are mined only in", "видобутку в шахтах": "mining output", "всі такі на екрані": "all of that type on screen", "Воїни набираються": "Soldiers gain", "Вугільне родовище": "Coal deposit", "Захоплено будівлю": "Captured building", "Кожен сам за себе": "Free for all", "Мережа недоступна": "Network unavailable", "Один робітник дає": "One worker gives", "Османська імперія": "Ottoman Empire", "Ресурси на старті": "Starting resources", "Удвох проти ботів": "Two vs bots", "броня всім воїнам": "armour for all soldiers", "запам'ятати загін": "remember a squad", "і б'ють сильніше.": "and hit harder.", "Втрачено будівлю": "Building lost", "Гетьман коронний": "Crown Hetman", "Залізне родовище": "Iron deposit", "Кам'яне родовище": "Stone deposit", "Козаки: Мала Січ": "Cossacks: Little Sich", "Купити 100 за 80": "Buy 100 for 80", "Провести пальцем": "Swipe", "Розширення шахти": "Mine expansion", "Створити кімнату": "Create a room", "Хост відключився": "The host disconnected", "клік — атака-рух": "click — attack-move", "Знищено ворогів": "Enemies killed", "Кімнату відкрито! Друзі побачать її у списку «Знайти гру» (може зайняти кілька секунд).": "Room is open! Friends will see it in the «Find game» list (may take a few seconds).", "Не вдалося з'єднатися з хостом — спробуй ще раз або іншу мережу": "Could not reach the host — try again or another network", "Кімната": "Room", "Мінікарта": "Minimap", "клік по ній з виділеним військом — воно йде туди.": "click it with troops selected — they go there.", "Повітряна куля": "Balloon", "Без кулі": "No balloon", "З кулею — вся карта видна": "Balloon — whole map visible", "з кулею": "balloon", "без кулі": "no balloon", "Монголія": "Mongolia", "Монгольське ханство": "Mongol Khanate", "Списник": "Spearman", "Мерген": "Mergen", "Лучник": "Archer", "Нукер": "Nöker", "Хан": "Khan", "Нойон": "Noyan", "Нукери (кіннота) швидші на 20%, дешевші на 15% і міцніші на 10%": "Nökers (cavalry) are 20% faster, 15% cheaper and 10% tougher", "Розвиток": "Development", "сила": "strength", "Золоте родовище": "Gold deposit", "На кнопці найму": "On a training button", "Наказів у черзі": "Orders queued", "Розширити шахту": "Expand mine", "Шахту розширено": "Mine expanded", "Я проти 3 ботів": "Me vs 3 bots", "атаки пікінерам": "attack for pikemen", "атаки стрільцям": "attack for shooters", "вільний селянин": "idle peasant", "до рубання лісу": "to woodcutting", "кілька по черзі": "several in a row", "Втрачено своїх": "Own losses", "Військо з'їдає": "The army eats", "Дамаські шаблі": "Damascus sabres", "Добуває залізо": "Mining iron", "Добуває золото": "Mining gold", "Крилатий гусар": "Winged hussar", "Працює в шахті": "Working in a mine", "Сталеві сокири": "Steel axes", "Як у «Козаках»": "As in «Cossacks»", "будь-якої миті": "any moment now", "двома пальцями": "with two fingers", "міняє ресурси.": "trades resources.", "подвійний клік": "double click", "покращує зброю": "upgrades weapons", "їжі за хвилину": "food per minute", "Дивитися далі": "Keep watching", "Залізний плуг": "Iron plough", "Захоплюється!": "Being captured!", "Нас атакують!": "We're under attack!", "Працює в полі": "Working in a field", "Річ Посполита": "Polish–Lithuanian Commonwealth", "Чекає наказів": "Awaiting orders", "Черга наказів": "Order queue", "Швидкість гри": "Game speed", "атаки кінноті": "attack for cavalry", "подвійний тап": "double tap", "щоб надіслати": "to send", "Бій з ботами": "Battle with bots", "Бій почався!": "The battle has begun!", "Вийти в меню": "Exit to menu", "Ворожа армія": "An enemy army", "Військо їсть": "The army eats", "За 80 золота": "For 80 gold", "Керування на": "Controls on", "Кращий порох": "Better gunpowder", "Кінний козак": "Mounted Cossack", "Ламає камінь": "Quarrying stone", "Перемир'я на": "Ceasefire for", "Перемир'я ще": "Ceasefire for another", "Повний екран": "Full screen", "Розбудуй Січ": "Build up the Sich", "Хвиля ворога": "Enemy wave", "до виділених": "to the selected", "до збору їжі": "to food gathering", "з увімкненою": "with", "розформувати": "break formation", "рухати карту": "to move the map", "Беззахисних": "Defenceless", "Будівництво": "Construction", "Гетьманщина": "Cossack Hetmanate", "Гострі піки": "Sharp pikes", "Грати знову": "Play again", "Добрі кирки": "Good pickaxes", "ЛКМ +5, ПКМ": "LMB +5, RMB", "Мультиплеєр": "Multiplayer", "Не вистачає": "Not enough", "Помаранчеві": "Orange", "Продати 100": "Sell 100", "Усе військо": "Whole army", "за хвилину.": "per minute.", "немає місць": "no places", "покращення)": "upgrade)", "Барабанщик": "Drummer", "Безкінечно": "Endless", "Відключено": "Disconnected", "Досліджено": "Researched", "Досліджень": "Research done", "Знайти гру": "Find game", "Купити 100": "Buy 100", "Почати гру": "Start game", "Робітників": "Workers", "Складність": "Difficulty", "довгий тап": "long tap", "приєднався": "joined", "Атака-рух": "Attack-move", "Будується": "Under construction", "Видобуток": "Output", "Випадкова": "Random", "Досліджує": "Researching", "Збудовано": "Built", "Каролінер": "Carolean", "Керування": "Controls", "Кімната №": "Room #", "Нормально": "Normal", "Обладунки": "Armour", "ПЕРЕМОГА!": "VICTORY!", "Перемир'я": "Ceasefire", "Рубає ліс": "Chopping wood", "Рухається": "Moving", "Скасувати": "Cancel", "Твоє ім'я": "Your name", "Туреччина": "Turkey", "Шикування": "Formations", "дальність": "range", "нормально": "normal", "скасувати": "cancel", "Звичайно": "Normal", "Здоров'я": "Health", "Мушкетер": "Musketeer", "Міцність": "Durability", "Наймання": "Training", "Потрібні": "Requires", "Працюють": "Working", "Ротмістр": "Rotmistrz", "Союзники": "Allies", "Створити": "Create", "Сіромаха": "Siromakha", "веде бій": "in combat", "звичайно": "normal", "марширує": "marching", "перемог)": "victories)", "союзник)": "ally)", "Будівлі": "Buildings", "Вигнати": "Kick", "Вугілля": "Coal", "Військо": "Army", "Гетьман": "Hetman", "Гравець": "Player", "Гравців": "Players", "Закрити": "Close", "Закрито": "Closed", "Казарма": "Barracks", "Капітан": "Captain", "Команда": "Team", "Кімната": "Room", "Найнято": "Trained", "Оновити": "Refresh", "ПОРАЗКА": "DEFEAT", "Поверни": "Turn", "Пікінер": "Pikeman", "Ресурси": "Resources", "Селянин": "Peasant", "Союзник": "Ally", "Стрілки": "Arrows", "У строю": "In formation", "Україна": "Ukraine", "Фузилер": "Fusilier", "Час гри": "Game time", "Червоні": "Red", "вибрати": "select", "вугілля": "coal", "військо": "army", "гра йде": "in progress", "досвіду": "experience", "масштаб": "zoom", "наймати": "train", "Багато": "Rich", "Вільно": "Open", "Гайдук": "Hajduk", "Дальн.": "Range", "Дерево": "Wood", "Залізо": "Iron", "Зелені": "Green", "Золото": "Gold", "КОЗАКИ": "COSSACKS", "Камінь": "Stone", "Кнопка": "Button", "Колона": "Column", "Король": "King", "Країна": "Nation", "ЛКМ +1": "LMB +1", "ЛКМ +5": "LMB +5", "Мехтер": "Mehter", "Наймає": "Training", "Польща": "Poland", "Пробіл": "Space", "Ратуша": "Town Hall", "Рейтар": "Reiter", "Сердюк": "Serdiuk", "Сотник": "Sotnyk", "Стайня": "Stable", "Увійти": "Join", "Швеція": "Sweden", "Яничар": "Janissary", "багато": "rich", "броні)": "armour)", "колесо": "wheel", "команд": "teams", "шахтах": "mines", "їжі/хв": "food/min", "Атака": "Attack", "Броня": "Armour", "Будує": "Building", "В бою": "In combat", "Важко": "Hard", "Вийти": "Leave", "Ворог": "Enemy", "Загін": "Squad", "Козак": "Cossack", "Кузня": "Smithy", "Легко": "Easy", "Лінія": "Line", "Млина": "Mill", "Назад": "Back", "Немає": "None", "ПАУЗА": "PAUSE", "Пауза": "Pause", "Рамка": "Box", "Режим": "Mode", "Ринок": "Market", "Сипаг": "Sipahi", "Склад": "Storehouse", "Строй": "Formation", "Стрій": "Formation", "Шахта": "Mine", "Шахту": "Mine", "атака": "attack", "броня": "armour", "важко": "hard", "ворог": "enemy", "за хв": "per min", "зняти": "clear", "легко": "easy", "марш)": "march)", "місць": "places", "місця": "places", "немає": "none", "пауза": "pause", "рамка": "box", "селян": "peasants", "черга": "queue", "через": "in", "Азап": "Azap", "Боти": "Bots", "Звук": "Sound", "Каре": "Square", "Млин": "Mill", "Паша": "Pasha", "Поле": "Field", "Ранг": "Rank", "Сині": "Blue", "Стоп": "Stop", "Хата": "House", "Хост": "Host", "бій)": "combat)", "звук": "sound", "стоп": "stop", "хост": "host", "чат.": "chat.", "їсть": "eats", "Їжа": "Food", "Ага": "Agha", "Бот": "Bot", "ЛКМ": "LMB", "Мир": "Peace", "ПКМ": "RMB", "Тап": "Tap", "бот": "bot", "тап": "tap", "чат": "chat", "Ти": "You", "хв": "min", "с": "s", "і": "and", "Розвиток гравців": "Players' development", "Показник": "Metric", "Сила": "Strength", "Населення": "Population", "Селяни": "Peasants", "Знищено": "Killed", "Втрати": "Losses", "Покращення": "Upgrades", "Статистика": "Statistics", "вибув": "eliminated", "Розвиток гравців (Tab)": "Players' development (Tab)", "Мова": "Language"};
+Object.assign(TRD,{"селяни, гетьман, +10 населення": "peasants, hetman, +10 population", "+10 населення": "+10 population", "їжа": "food", "сюди носять урожай": "harvest is brought here", "сюди носять дерево й камінь": "wood and stone are brought here", "золото, залізо, вугілля": "gold, iron, coal", "піхота": "infantry", "кіннота": "cavalry", "покращення війська": "army upgrades", "обмін ресурсів": "resource trade","— у всіх":"— in all","будівлях":"buildings","за кожного":"each","ЛКМ — по одному з кожної · Shift+ЛКМ — по 5 · ПКМ −1":"LMB — one from each · Shift+LMB — 5 each · RMB −1","Виділено":"Selected","будівель — наймання йде в усіх одночасно":"buildings — they all train at once","(пагорб)":"(hill)","Камінь добувають без шахти — просто відправ селян до каменю":"Stone needs no mine — just send peasants to the rocks","Шахту будують лише на вільному родовищі: золото, залізо чи вугілля":"Mines are built only on a free gold, iron or coal deposit","Виділи селян і клацни правою кнопкою по каменю — вони ламатимуть його й носитимуть на Склад чи до Ратуші, як деревину.":"Select peasants and right-click the rocks — they will quarry stone and carry it to a Storehouse or Town Hall, just like wood."});
 const CYR=/[А-Яа-яІіЇїЄєҐґ]/;
 let TRX=null;
 (function(){const ks=Object.keys(TRD).sort((a,b)=>b.length-a.length).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
@@ -3104,7 +3221,9 @@ function drawStats(){
   $('stMetrics').querySelectorAll('.ob').forEach(b=>b.onclick=()=>{stMetric=b.dataset.m;drawStats();});
 }
 function updPanelVis(){const hide=running&&!placing&&!amoveMode&&!sel.some(id=>byId.has(id));
-  if(document.body.classList.contains('nopanel')!==hide){document.body.classList.toggle('nopanel',hide);PANEL_H=hide?0:176;}}
+  if(document.body.classList.contains('nopanel')!==hide)document.body.classList.toggle('nopanel',hide);
+  let top=VH;if(!hide)for(const id of ['info','cmds']){const el=$(id);if(el&&el.offsetHeight){const r=el.getBoundingClientRect();if(r.top<top)top=r.top;}}
+  const ph=hide?0:Math.max(0,Math.round(VH-top));if(ph!==PANEL_H){PANEL_H=ph;const tb=$('tbar');if(tb)tb.style.bottom=(hide?16:ph+10)+'px';}}
 let devT=0,devSig='';
 function updDev(){if(!P.length)return;devT-=0.2;if(devT>0)return;devT=1;
   const ss=P.map((_,o)=>pStats(o)),mx=Math.max(1,...ss.map(x=>x.score));
@@ -3191,7 +3310,7 @@ function startGame(d){
   running=true;$('menu').classList.add('hidden');
   const h=blds.find(b=>b.owner===LOC&&b.type==='hall');sel=[];
   centerOn(h.x,h.y);
-  msg((natOf(LOC)==='ua'?'Розбудуй Січ':'Розбудуй свою столицю')+' і зруйнуй або захопи ворожу Ратушу за Дніпром! Ти граєш за: '+NAT[natOf(LOC)].full,'#ffd65a');
+  msg((natOf(LOC)==='ua'?'Розбудуй Січ':'Розбудуй свою столицю')+' і зруйнуй або захопи ворожу Ратушу за пагорбами! Ти граєш за: '+NAT[natOf(LOC)].full,'#ffd65a');
   if(settings.peace)setTimeout(()=>msg(`Перемир'я на ${settings.peace} хв — готуйся до війни!`,'#9be38a'),2500);
   setTimeout(()=>msg(TCH.on?'Порада: подвійний тап по селянину — виділити всіх, потім тап по лісу — рубати дерево':'Порада: виділи селян рамкою і ПКМ по лісу, щоб рубати дерево'),5000);
   uiDirty=true;
