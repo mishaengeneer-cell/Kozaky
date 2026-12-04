@@ -2623,7 +2623,7 @@ function mkCode(){let c='';for(let i=0;i<5;i++)c+=CODE_A[(Math.random()*CODE_A.l
 const TRY={lib:null,m:null,cfg:{appId:'kozaky-cossacks-little-sich-v4',
   turnConfig:[{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
 function netLib(){if(window.__NETFAKE)return Promise.resolve();if(TRY.m)return Promise.resolve();if(TRY.lib)return TRY.lib;
-  TRY.lib=import('https://esm.run/trystero@0').then(m=>{TRY.m=m;}).catch(e=>{TRY.lib=null;throw e;});return TRY.lib;}
+  TRY.lib=import('https://esm.run/trystero@0').then(m=>{TRY.m=m;}).catch(e=>{TRY.lib=null;TRY.err=errTxt(e);throw e;});return TRY.lib;}
 // one Trystero room with a single JSON message channel; works with both the old ([send,get]) and the new ({send,onMessage}) API
 function tRoom(id){
   const room=TRY.m.joinRoom(TRY.cfg,id),act=room.makeAction('m'),R={room,onMsg:null,onJoin:null,onLeave:null};
@@ -2646,12 +2646,12 @@ function tpHost(onReady,onConn,onErr){
         c={raw:{peer:pid},onData:null,onClose:null,send(o){g.send(o,pid);},sendStr(x){g.sendStr(x,pid);},close(){cs.delete(pid);}};cs.set(pid,c);onConn(c);}
       if(c.onData)c.onData(m);};
     g.onLeave=pid=>{const c=cs.get(pid);if(c){cs.delete(pid);if(c.onClose)c.onClose();}};
-  }catch(e){onErr('no-webrtc');return;}
+  }catch(e){console.error(e);onErr(errTxt(e));return;}
   setTimeout(()=>onReady(code),30);
 }
 function tpJoin(code,onOpen,onErr,hostPid){
   if(window.__NETFAKE){const w=window.__NETFAKE.join(code);if(!w){onErr('peer-unavailable');return;}setTimeout(()=>onOpen(w),10);return;}
-  let g;try{g=tRoom('g-'+code);}catch(e){onErr('no-webrtc');return;}NET.groom=g;
+  let g;try{g=tRoom('g-'+code);}catch(e){console.error(e);onErr(errTxt(e));return;}NET.groom=g;
   let host=hostPid||null,opened=false;
   const w={onData:null,onClose:null,send(o){if(host)g.send(o,host);},close(){g.leave();}};
   const open=pid=>{if(opened)return;if(host&&pid!==host)return;host=pid;opened=true;onOpen(w);};
@@ -2660,13 +2660,14 @@ function tpJoin(code,onOpen,onErr,hostPid){
   g.onLeave=pid=>{if(pid===host&&opened&&w.onClose)w.onClose();};
   setTimeout(()=>{if(!opened){g.leave();onErr('timeout');}},25000);
 }
-function netOK(){try{if(typeof RTCPeerConnection==='undefined')return false;const c=new RTCPeerConnection();c.close();return true;}catch(e){return false;}}
+function netOK(){return typeof RTCPeerConnection!=='undefined'||typeof webkitRTCPeerConnection!=='undefined';}
+function errTxt(e){return 'err: '+String(e&&(e.message||e.name)||e).slice(0,140);}
 // listens in the public lobby; calls onRoom(code,info) whenever a host announces its room; onDone(err) after the first search window
 function tpProbe(onRoom,onDone){
   if(window.__NETFAKE){window.__NETFAKE.probe().then(list=>{for(const n of list){const w=window.__NETFAKE.join(n);if(!w)continue;w.onData=m=>{if(m.t==='info')onRoom(n,m);};w.send({t:'info'});}setTimeout(onDone,600);});return;}
   if(!netOK()){setTimeout(()=>onDone('no-webrtc'),10);return;}
   if(NET.plob){NET.plob.leave();NET.plob=null;}
-  let lob;try{lob=tRoom('lobby');}catch(e){setTimeout(()=>onDone('no-webrtc'),10);return;}NET.plob=lob;
+  let lob;try{lob=tRoom('lobby');}catch(e){console.error(e);setTimeout(()=>onDone(errTxt(e)),10);return;}NET.plob=lob;
   lob.onJoin=pid=>lob.send({t:'info?'},pid);
   lob.onMsg=(m,pid)=>{if(m.t==='info'&&m.code)onRoom(m.code,Object.assign(m,{hid:pid}));};
   lob.onLeave=pid=>{const el=document.querySelector(`#mpRooms .room[data-hid="${pid}"]`);if(el)el.remove();};
@@ -2914,7 +2915,7 @@ function mpCreate(){
     if(!window.__NETFAKE&&!netOK()){lobbyStatus('Мережева гра тут недоступна — можна грати з ботами.','#ffb36b');return;}
     tpHost(n=>{NET.code=String(n);NET.on=true;drawLobby();lobbyStatus('Кімнату відкрито! Друзі побачать її у списку «Знайти гру» (може зайняти кілька секунд).','#9be38a');},
       onHostConn,e=>{lobbyStatus(e==='full'?'Усі кімнати зайняті — спробуй пізніше. Можна грати з ботами.':'Мережа недоступна ('+e+'). Можна грати лише з ботами.','#ffb36b');});
-  }).catch(()=>{lobbyStatus('Немає інтернету — мережева гра недоступна, але можна грати з ботами.','#ffb36b');});
+  }).catch(()=>{lobbyStatus('Немає інтернету — мережева гра недоступна, але можна грати з ботами. ('+(TRY.err||'')+')','#ffb36b');});
 }
 function mpBrowse(){
   try{localStorage.setItem('kozName',myName());}catch(e){}
@@ -2927,7 +2928,7 @@ function mpBrowse(){
         (info.started?'<span class="mpsm">гра йде</span>':info.free?`<button class="mb sm" data-n="${n}">Увійти</button>`:'<span class="mpsm">немає місць</span>');
       const b=d.querySelector('button');if(b)b.onclick=()=>mpJoin(n,info.hid);},
     err=>{$('mpRefresh').disabled=false;if(err&&!found)el.innerHTML='<div class="mpsm" style="color:#ffb36b">Мережева гра тут недоступна'+(err==='no-webrtc'?' (браузер не дозволяє пряме з\'єднання)':' ('+esc(err)+')')+'. Можна грати з ботами через «Створити».</div>';else if(!found)el.innerHTML='<div class="mpsm">Відкритих кімнат не знайдено. Створи свою — і друг побачить її тут.</div>';}))
-   .catch(()=>{$('mpRefresh').disabled=false;el.innerHTML='<div class="mpsm">Немає інтернету або доступ до мережі заблоковано</div>';});
+   .catch(()=>{$('mpRefresh').disabled=false;el.innerHTML='<div class="mpsm">Немає інтернету або доступ до мережі заблоковано ('+esc(TRY.err||'')+')</div>';});
 }
 function mpJoin(n,hid){
   NET.host=false;NET.code=String(n);NET.started=false;lobbyStatus('');
