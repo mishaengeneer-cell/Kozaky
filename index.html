@@ -2625,8 +2625,10 @@ const TRY={lib:null,m:null,cfg:{appId:'kozaky-cossacks-little-sich-v4',
 function netLib(){if(window.__NETFAKE)return Promise.resolve();if(TRY.m)return Promise.resolve();if(TRY.lib)return TRY.lib;
   TRY.lib=import('https://esm.run/trystero@0').then(m=>{TRY.m=m;}).catch(e=>{TRY.lib=null;TRY.err=errTxt(e);throw e;});return TRY.lib;}
 // one Trystero room with a single JSON message channel; works with both the old ([send,get]) and the new ({send,onMessage}) API
+TRY.rooms=new Map();
 function tRoom(id){
-  const room=TRY.m.joinRoom(TRY.cfg,id),act=room.makeAction('m'),R={room,onMsg:null,onJoin:null,onLeave:null};
+  const ex=TRY.rooms.get(id);if(ex){ex.onMsg=ex.onJoin=ex.onLeave=null;return ex;}
+  const room=TRY.m.joinRoom(TRY.cfg,id),act=room.makeAction('m'),R={room,id,onMsg:null,onJoin:null,onLeave:null};TRY.rooms.set(id,R);
   const raw=(d,t)=>{try{if(Array.isArray(act))act[0](d,t==null?undefined:t);else act.send(d,t==null?undefined:{target:t});}catch(e){}};
   R.sendStr=raw;R.send=(o,t)=>raw(JSON.stringify(o),t);
   const onMsg=(d,meta)=>{const pid=typeof meta==='string'?meta:meta&&meta.peerId;let o;try{o=typeof d==='string'?JSON.parse(d):d;}catch(e){return;}if(R.onMsg)R.onMsg(o,pid);};
@@ -2634,13 +2636,15 @@ function tRoom(id){
   const pj=pid=>{if(R.onJoin)R.onJoin(pid);},pl=pid=>{if(R.onLeave)R.onLeave(pid);};
   try{room.onPeerJoin(pj);}catch(e){}try{room.onPeerJoin=pj;}catch(e){}
   try{room.onPeerLeave(pl);}catch(e){}try{room.onPeerLeave=pl;}catch(e){}
-  R.leave=()=>{try{room.leave();}catch(e){}};return R;}
+  // the public lobby is kept for the whole session (re-joining the same room id is not allowed); other rooms are really left
+  R.leave=()=>{R.onMsg=R.onJoin=R.onLeave=null;if(id==='lobby')return;TRY.rooms.delete(id);try{room.leave();}catch(e){}};return R;}
 function tpHost(onReady,onConn,onErr){
   if(window.__NETFAKE){const n=window.__NETFAKE.host(onConn);setTimeout(()=>onReady(n),10);return;}
   let code;try{code=mkCode();
     const lob=tRoom('lobby');NET.lob=lob;
     lob.onJoin=pid=>{if(NET.lobby)lob.send(roomInfo(),pid);};
     lob.onMsg=(m,pid)=>{if(m.t==='info?'&&NET.lobby)lob.send(roomInfo(),pid);};
+    setTimeout(()=>{if(NET.lob===lob&&NET.lobby)lob.send(roomInfo());},300);
     const g=tRoom('g-'+code);NET.groom=g;const cs=new Map();NET.tconns=cs;
     g.onMsg=(m,pid)=>{let c=cs.get(pid);if(!c){if(m.t!=='hello'&&m.t!=='info')return;
         c={raw:{peer:pid},onData:null,onClose:null,send(o){g.send(o,pid);},sendStr(x){g.sendStr(x,pid);},close(){cs.delete(pid);}};cs.set(pid,c);onConn(c);}
@@ -2670,6 +2674,7 @@ function tpProbe(onRoom,onDone){
   let lob;try{lob=tRoom('lobby');}catch(e){console.error(e);setTimeout(()=>onDone(errTxt(e)),10);return;}NET.plob=lob;
   lob.onJoin=pid=>lob.send({t:'info?'},pid);
   lob.onMsg=(m,pid)=>{if(m.t==='info'&&m.code)onRoom(m.code,Object.assign(m,{hid:pid}));};
+  lob.send({t:'info?'});
   lob.onLeave=pid=>{const el=document.querySelector(`#mpRooms .room[data-hid="${pid}"]`);if(el)el.remove();};
   setTimeout(()=>onDone(),7000);
 }
@@ -2909,6 +2914,7 @@ function drawLobby(){const L=NET.lobby;if(!L)return;const host=NET.host||!NET.on
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);}
 function mpCreate(){
   try{localStorage.setItem('kozName',myName());}catch(e){}
+  if(NET.plob){NET.plob.leave();NET.plob=null;}
   NET.lobby={slots:[],opt:{res:'normal',peace:0,diff:'normal',balloon:'off'}};NET.host=true;NET.on=false;NET.code='';NET.started=false;NET.banned=new Set();
   showMp('lobby');lobbyPreset('1v1');lobbyStatus("Відкриваю кімнату в мережі…");
   netLib().then(()=>{
