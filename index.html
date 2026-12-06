@@ -2878,19 +2878,21 @@ function mkCode(){let c='';for(let i=0;i<5;i++)c+=CODE_A[(Math.random()*CODE_A.l
 const TRY={lib:null,m:null,cfg:{appId:'kozaky-cossacks-little-sich-v4',
   turnConfig:[{urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'}]}};
 function netLib(){if(window.__NETFAKE)return Promise.resolve();if(TRY.m)return Promise.resolve();if(TRY.lib)return TRY.lib;
-  TRY.lib=import('https://esm.run/trystero@0').then(m=>{TRY.m=m;}).catch(e=>{TRY.lib=null;TRY.err=errTxt(e);throw e;});return TRY.lib;}
+  TRY.lib=import('https://esm.run/trystero@0.27.0').then(m=>{TRY.m=m;}).catch(e=>{TRY.lib=null;TRY.err=errTxt(e);throw e;});return TRY.lib;}
 // one Trystero room with a single JSON message channel; works with both the old ([send,get]) and the new ({send,onMessage}) API
 TRY.rooms=new Map();
 function tRoom(id){
   const ex=TRY.rooms.get(id);if(ex){ex.onMsg=ex.onJoin=ex.onLeave=null;return ex;}
   const room=TRY.m.joinRoom(TRY.cfg,id),act=room.makeAction('m'),R={room,id,onMsg:null,onJoin:null,onLeave:null};TRY.rooms.set(id,R);
-  const raw=(d,t)=>{try{if(Array.isArray(act))act[0](d,t==null?undefined:t);else act.send(d,t==null?undefined:{target:t});}catch(e){}};
+  const raw=(d,t)=>{try{const r=Array.isArray(act)?act[0](d,t==null?undefined:t):act.send(d,t==null?undefined:{target:t});if(r&&r.catch)r.catch(()=>{});}catch(e){}};
   R.sendStr=raw;R.send=(o,t)=>raw(JSON.stringify(o),t);
-  const onMsg=(d,meta)=>{const pid=typeof meta==='string'?meta:meta&&meta.peerId;let o;try{o=typeof d==='string'?JSON.parse(d):d;}catch(e){return;}if(R.onMsg)R.onMsg(o,pid);};
-  if(Array.isArray(act))act[1](onMsg);else act.onMessage=onMsg;
-  const pj=pid=>{if(R.onJoin)R.onJoin(pid);},pl=pid=>{if(R.onLeave)R.onLeave(pid);};
-  try{room.onPeerJoin(pj);}catch(e){}try{room.onPeerJoin=pj;}catch(e){}
-  try{room.onPeerLeave(pl);}catch(e){}try{room.onPeerLeave=pl;}catch(e){}
+  // works with old Trystero ([send,get] / handler properties) and new (0.27: methods; peers come as {peerId})
+  const PID=x=>typeof x==='string'?x:x&&(x.peerId||x.id);
+  const onMsg=(d,meta)=>{const pid=PID(meta);let o;try{o=typeof d==='string'?JSON.parse(d):d;}catch(e){return;}if(R.onMsg)R.onMsg(o,pid);};
+  if(Array.isArray(act))act[1](onMsg);else if(typeof act.onMessage==='function')act.onMessage(onMsg);else act.onMessage=onMsg;
+  const pj=x=>{const pid=PID(x);if(pid&&R.onJoin)R.onJoin(pid);},pl=x=>{const pid=PID(x);if(pid&&R.onLeave)R.onLeave(pid);};
+  const hook=(k,f)=>{if(typeof room[k]==='function'){try{room[k](f);return;}catch(e){}}try{room[k]=f;}catch(e){}};
+  hook('onPeerJoin',pj);hook('onPeerLeave',pl);
   // the public lobby is kept for the whole session (re-joining the same room id is not allowed); other rooms are really left
   R.leave=()=>{R.onMsg=R.onJoin=R.onLeave=null;if(id==='lobby')return;TRY.rooms.delete(id);try{room.leave();}catch(e){}};return R;}
 function tpHost(onReady,onConn,onErr){
